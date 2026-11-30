@@ -1,5 +1,5 @@
 
-<h1 align="center">CyberPunk</h1>
+<h1 align="center">CyberPunk <sub>Beta</sub></h1>
 
 A curated Arch Linux desktop configuration installer that deploys the CyberPunk desktop environment and its associated tools.
 
@@ -409,6 +409,7 @@ The installer modifies system and user configuration files. Read the installatio
 
 **Use it only on a fresh Arch Linux installation.**
 
+!!! This isn't the full recipe !!!
 ---
 
 ## License
