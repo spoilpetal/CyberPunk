@@ -138,7 +138,7 @@ if [[ -s scripts/recovery-state.sh ]] && grep -q 'INSTALL-STATE:' scripts/recove
    grep -q 'cyber_sddm_prompt_boot_enable' scripts/install.sh &&
    grep -q 'cyber_sddm_enable_at_boot' scripts/install.sh &&
    grep -q 'Enable SDDM at boot' scripts/sddm-integration.sh &&
-   grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/10-cyberpunk.conf &&
+   grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf &&
    grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' scripts/bashrc-integration.sh &&
    grep -q '\$THEME_DIR/hypr/wallpaper-borders.sh' payload/home/.local/bin/cyberarch-wallpaper &&
    ! grep -q 'cybershot hotkey' payload/home/.config/hypr/hyprland.lua &&
@@ -163,6 +163,28 @@ if [[ -x tests/bashrc-integration-test.sh ]] && bash -n tests/bashrc-integration
     pass 'Managed Bash integration tests'
 else
     bad 'Managed Bash integration tests'
+fi
+
+# Regression checks for the repaired opacity, Waybar, Wofi, neochange, and SDDM paths.
+if grep -Fq 'decoration:active_opacity' payload/home/.local/bin/backblur &&
+   grep -Fq 'decoration:inactive_opacity' payload/home/.local/bin/backblur &&
+   grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
+   grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
+   grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
+   grep -Fq 'border-top: 5px solid #FCEE0A' payload/home/.config/wofi/style.css &&
+   grep -Fq 'no backup created' payload/home/.local/bin/neochange &&
+   [[ -f payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf ]] &&
+   grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf &&
+   grep -Fq 'sudo find "$SDDM_THEME" -type d -exec chmod 755' scripts/install.sh; then
+    pass 'Opacity controls, pinned launcher accents, neochange, and SDDM deployment safeguards'
+else
+    bad 'Opacity controls, pinned launcher accents, neochange, and SDDM deployment safeguards'
+fi
+
+if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh && tests/blur-controls-test.sh; then
+    pass 'Decimal blur controls and runtime behavior tests'
+else
+    bad 'Decimal blur controls and runtime behavior tests'
 fi
 
 if [[ -x tests/sddm-choice-test.sh ]] && bash -n tests/sddm-choice-test.sh && tests/sddm-choice-test.sh; then

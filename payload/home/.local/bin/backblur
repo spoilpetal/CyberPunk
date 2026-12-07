@@ -8,6 +8,6 @@ size="$(blur_size "$p")"
 hyprctl keyword decoration:blur:enabled true >/dev/null
 hyprctl keyword decoration:blur:size "$size" >/dev/null
 hyprctl keyword decoration:blur:passes 2 >/dev/null
-hyprctl keyword general:active_opacity "$p" >/dev/null
-hyprctl keyword general:inactive_opacity "$p" >/dev/null
-printf 'Application window opacity set to %s; compositor blur size %s.\n' "$1" "$size"
+hyprctl keyword decoration:active_opacity "$p" >/dev/null
+hyprctl keyword decoration:inactive_opacity "$p" >/dev/null
+printf 'Application opacity set to %s; compositor blur size %s.\n' "$1" "$size"

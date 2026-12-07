@@ -7,4 +7,4 @@ need_hypr
 mkdir -p "$HOME/.local/state/cyberpunk-theme"
 printf '%s\n' "$p" > "$HOME/.local/state/cyberpunk-theme/waybar-opacity"
 apply_waybar_blur "$p"
-printf 'Waybar background opacity set to %s; layer blur enabled.\n' "$1"
+printf 'Whole Waybar opacity set to %s; layer blur enabled.\n' "$1"

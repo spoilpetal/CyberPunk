@@ -11,6 +11,9 @@
 window {
     background-color: @wallust_bg;
     color: @wallust_fg;
+    border: 2px solid #FF003C;
+    border-top: 5px solid #FCEE0A;
+    border-radius: 0;
 }
 
 #outer-box {

@@ -675,6 +675,19 @@ for index in "${!SYSTEM_FILES[@]}"; do
     cyber_state_append_progress "$DEPLOY_PROGRESS" S "$relative" "$expected_hash" || fail "Could not record deployed system file: $relative"
 done
 
+# SDDM must be able to traverse every theme directory and read its QML/assets.
+# Normalize only the managed theme tree; do not recursively chmod the whole SDDM tree.
+SDDM_THEME="/usr/share/sddm/themes/night-city-blackwall"
+if sudo /usr/bin/test -d "$SDDM_THEME" &&
+   sudo /usr/bin/test -f "$SDDM_THEME/metadata.desktop" &&
+   sudo /usr/bin/test -f "$SDDM_THEME/Main.qml" &&
+   sudo grep -Fq 'MainScript=Main.qml' "$SDDM_THEME/metadata.desktop"; then
+    sudo find "$SDDM_THEME" -type d -exec chmod 755 -- {} +
+    sudo find "$SDDM_THEME" -type f -exec chmod 644 -- {} +
+else
+    fail "SDDM theme validation failed; theme metadata or Main.qml is missing."
+fi
+
 LATEST_TMP="$(mktemp "$STATE_DIR/.latest-backup.XXXXXX")" ||
     fail 'Could not create temporary latest-backup record.'
 
