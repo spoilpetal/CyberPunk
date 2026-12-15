@@ -80,6 +80,7 @@ else
 fi
 
 if grep -q 'target = .*\.config/waybar/wallust-colors.css' payload/home/.local/share/cyberpunk-theme/wallust/wallust.toml &&
+   grep -Fq '@define-color cyber_waybar_bg {background};' payload/home/.local/share/cyberpunk-theme/wallust/templates/waybar.css &&
    grep -q 'target = .*\.config/wofi/wallust-colors.css' payload/home/.local/share/cyberpunk-theme/wallust/wallust.toml &&
    grep -q 'WALLUST_DIR="\$THEME_DIR/wallust"' payload/home/.local/bin/cyberarch-wallpaper; then
     pass 'Wallpaper and Wallust paths are connected'
@@ -87,10 +88,12 @@ else
     bad 'Wallpaper and Wallust path integration'
 fi
 
-if grep -Fq 'image_source="$HOME/.config/neofetch/cyber_neo.jpg"' payload/home/.config/neofetch/config.conf; then
-    pass 'Default Neofetch config uses the replaceable Cyberpunk image'
+if grep -Fq 'image_source="$HOME/.config/neofetch/night-city.png"' payload/home/.config/neofetch/config.conf &&
+   [[ -s payload/home/.config/neofetch/night-city.png ]] &&
+   grep -Fq 'destination="$HOME/.config/neofetch/night-city.png"' payload/home/.local/bin/neochange; then
+    pass 'Neofetch default artwork exists and neochange replaces the configured image'
 else
-    bad 'Default Neofetch config does not use the Cyberpunk image'
+    bad 'Neofetch default artwork and neochange target are inconsistent'
 fi
 
 if [[ -d payload ]] && ! find payload -mindepth 1 ! -type d ! -type f -print -quit | grep -q .; then
@@ -157,6 +160,15 @@ if [[ -x tests/recovery-state-test.sh ]] && bash -n tests/recovery-state-test.sh
     pass 'Recovery-state conflict behavior tests'
 else
     bad 'Recovery-state conflict behavior tests'
+fi
+
+if grep -Fxq 'qt6-base' packages/official.txt && grep -Fxq 'qt6-declarative' packages/official.txt &&
+   grep -Fxq 'qt6-base' packages/required.txt && grep -Fxq 'qt6-declarative' packages/required.txt &&
+   grep -Fq 'import QtQuick 2.0' payload/usr/share/sddm/themes/night-city-blackwall/Main.qml &&
+   grep -Fq 'import SddmComponents 2.0' payload/usr/share/sddm/themes/night-city-blackwall/Main.qml; then
+    pass 'SDDM Qt6 base and QML runtime are explicit installation requirements'
+else
+    bad 'SDDM Qt6 package requirements or theme imports'
 fi
 
 if [[ -x tests/bashrc-integration-test.sh ]] && bash -n tests/bashrc-integration-test.sh && tests/bashrc-integration-test.sh; then
