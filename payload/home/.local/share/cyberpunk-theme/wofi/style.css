@@ -1,16 +1,15 @@
-@import url("wallust-colors.css");
-
 /* NIGHT CITY // STREET-TECH INTERFACE */
 
 * {
-    font-family: "Rajdhani", sans-serif;
+    font-family: "Rajdhani", "Noto Color Emoji", sans-serif;
     font-size: 14px;
     font-weight: 700;
 }
 
 window {
-    background-color: @wallust_bg;
-    color: @wallust_fg;
+    background-color: #0A0B10;
+    background-image: none;
+    color: #F5F5F5;
     border: 2px solid #FF003C;
     border-top: 5px solid #FCEE0A;
     border-radius: 0;
@@ -18,7 +17,8 @@ window {
 
 #outer-box {
     padding: 10px;
-    background-color: alpha(@wallust_bg, 0.97);
+    background-color: #0A0B10;
+    background-image: none;
     border: 2px solid #353943;
     border-top: 6px solid #FF003C;
     border-left: 5px solid #FCEE0A;
@@ -40,7 +40,7 @@ window {
     border: 1px solid #555B68;
     border-bottom: 3px solid #FCEE0A;
     border-radius: 0;
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     font-size: 15px;
     font-weight: 900;
     text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
@@ -48,7 +48,8 @@ window {
 
 #inner-box {
     padding: 3px;
-    background-color: alpha(@wallust_bg, 0.98);
+    background-color: #0A0B10;
+    background-image: none;
     border-left: 1px solid #292D36;
 }
 
@@ -79,14 +80,14 @@ window {
 }
 
 #text {
-    font-family: "Rajdhani", sans-serif;
+    font-family: "Rajdhani", "Noto Color Emoji", sans-serif;
     font-size: 14px;
-    color: @wallust_fg;
+    color: #F5F5F5;
     margin-left: 8px;
 }
 
 #entry:selected #text {
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     color: #FCEE0A;
     font-weight: 900;
     text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
@@ -98,6 +99,6 @@ window {
 
 #scroll {
     margin-top: 4px;
-    background-color: alpha(@wallust_bg, 0.98);
+    background-color: #0A0B10;
     border-top: 1px solid #393D47;
 }

@@ -20,6 +20,7 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 sddm
 noto-fonts
+noto-fonts-emoji
 ttf-rajdhani
 ttf-oxanium
 neofetch

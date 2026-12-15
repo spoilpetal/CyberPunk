@@ -7,7 +7,7 @@
    ===================================================== */
 
 * {
-    font-family: "Rajdhani", sans-serif;
+    font-family: "Rajdhani", "Noto Color Emoji", sans-serif;
     font-size: 12px;
     font-weight: 700;
     text-shadow: none;
@@ -38,7 +38,7 @@ window#waybar {
 #custom-brand {
     color: #FCEE0A;
     background: #FF003C;
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     font-size: 14px;
     font-weight: 900;
     text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
@@ -59,7 +59,7 @@ window#waybar {
     border-bottom: 2px solid #555B66;
     padding: 0 10px;
     margin: 1px 3px;
-    font-family: "Rajdhani", sans-serif;
+    font-family: "Rajdhani", "Noto Color Emoji", sans-serif;
     font-size: 13px;
     font-weight: 700;
     transition: none;
@@ -94,7 +94,7 @@ window#waybar {
     border-right: 2px solid #FCEE0A;
     border-bottom: 2px solid #FF003C;
     padding: 0 16px;
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     font-size: 12px;
     font-weight: 900;
     text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
@@ -107,7 +107,7 @@ window#waybar {
 #network,
 #pulseaudio,
 #battery {
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     font-size: 11px;
     font-weight: 800;
     background: #14161C;
@@ -166,7 +166,7 @@ window#waybar {
 /* Clock */
 
 #clock {
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     font-size: 13px;
     color: #FCEE0A;
     background: #FF003C;
@@ -216,7 +216,7 @@ tooltip {
 }
 
 tooltip label {
-    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-family: "JetBrainsMono Nerd Font", "Noto Color Emoji", monospace;
     color: #FCEE0A;
     font-weight: 700;
 }
