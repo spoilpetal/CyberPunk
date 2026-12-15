@@ -1,5 +1,6 @@
 @define-color wallust_bg {background};
 @define-color wallust_fg {foreground};
+@define-color cyber_waybar_bg {background};
 @define-color wallust_0 #0A0B10;
 @define-color wallust_1 #FF003C;
 @define-color wallust_2 #FCEE0A;
