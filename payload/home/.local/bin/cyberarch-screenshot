@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+for cmd in grim slurp wl-copy; do
+    command -v "$cmd" >/dev/null 2>&1 || {
+        printf 'Screenshot tool is missing: %s\n' "$cmd" >&2
+        exit 1
+    }
+done
+
+GEOMETRY="$(slurp)" || exit 0
+[[ -n "$GEOMETRY" ]] || exit 0
+
+DEST_DIR="$HOME/Pictures/Screenshots"
+mkdir -p -- "$DEST_DIR"
+OUTPUT="$DEST_DIR/CyberShot-$(date +%Y%m%d-%H%M%S-%N).png"
+TEMPORARY="$(mktemp --suffix=.png "$DEST_DIR/.cybershot.XXXXXX")"
+
+cleanup() {
+    rm -f -- "$TEMPORARY"
+}
+trap cleanup EXIT
+
+grim -g "$GEOMETRY" "$TEMPORARY"
+mv -f -- "$TEMPORARY" "$OUTPUT"
+wl-copy --type image/png < "$OUTPUT"
+printf 'Screenshot saved and copied: %s\n' "$OUTPUT"

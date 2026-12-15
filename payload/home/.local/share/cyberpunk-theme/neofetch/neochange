@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+    printf 'Usage: neochange /path/to/image\nChanges the Neofetch artwork without creating a backup.\n'
+}
+
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then usage; exit 0; fi
+if [[ $# -ne 1 || ! -f "$1" ]]; then usage >&2; exit 1; fi
+if ! command -v magick >/dev/null 2>&1; then
+    printf 'ERROR: ImageMagick (magick) is required.\n' >&2
+    exit 1
+fi
+if ! magick identify "$1" >/dev/null 2>&1; then
+    printf 'ERROR: Invalid or unsupported image: %s\n' "$1" >&2
+    exit 1
+fi
+destination="$HOME/.config/neofetch/cyber_neo.jpg"
+cache_dir="$HOME/.cache/thumbnails/neofetch"
+mkdir -p "$(dirname "$destination")"
+temporary="$(mktemp --suffix=.jpg "${destination%.jpg}.tmp.XXXXXX")"
+cleanup() { rm -f -- "$temporary"; }
+trap cleanup EXIT
+magick "$1" -auto-orient -strip -quality 92 "$temporary"
+mv -f -- "$temporary" "$destination"
+if [[ -d "$cache_dir" ]]; then
+    find "$cache_dir" -maxdepth 1 -type f -name '*configneofetchcyber_neo.jpg.jpg' -delete
+fi
+printf 'SUCCESS: Neofetch image updated (no backup created).\n'

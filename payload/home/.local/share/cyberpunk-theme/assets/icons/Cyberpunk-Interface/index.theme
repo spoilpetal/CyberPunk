@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=Cyberpunk Interface
+Comment=Neon robotic interface icon theme
+Inherits=hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=128
+Type=Scalable
+MinSize=16
+MaxSize=512

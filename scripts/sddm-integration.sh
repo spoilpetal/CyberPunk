@@ -24,5 +24,11 @@ cyber_sddm_prompt_boot_enable() {
 }
 
 cyber_sddm_enable_at_boot() {
+    local current_dm
+    current_dm="$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)"
+    if [[ -n "$current_dm" && "$current_dm" != "/usr/lib/systemd/system/sddm.service" ]]; then
+        printf 'Another display manager is selected (%s). Refusing to enable SDDM over it.\n' "$current_dm" >&2
+        return 1
+    fi
     sudo systemctl enable sddm.service
 }

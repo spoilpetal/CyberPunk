@@ -1,0 +1,103 @@
+@import url("wallust-colors.css");
+
+/* NIGHT CITY // STREET-TECH INTERFACE */
+
+* {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+window {
+    background-color: @wallust_bg;
+    color: @wallust_fg;
+    border: 2px solid #FF003C;
+    border-top: 5px solid #FCEE0A;
+    border-radius: 0;
+}
+
+#outer-box {
+    padding: 10px;
+    background-color: alpha(@wallust_bg, 0.97);
+    border: 2px solid #353943;
+    border-top: 6px solid #FF003C;
+    border-left: 5px solid #FCEE0A;
+    border-radius: 0;
+}
+
+#input {
+    margin: 0 0 10px 0;
+    padding: 11px;
+    color: #F5F5F5;
+    background-color: #191B22;
+    background-image: linear-gradient(
+        110deg,
+        #FF003C 0%,
+        #FF003C 3%,
+        #191B22 3%,
+        #191B22 100%
+    );
+    border: 1px solid #555B68;
+    border-bottom: 3px solid #FCEE0A;
+    border-radius: 0;
+    font-family: "Oxanium", sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
+}
+
+#inner-box {
+    padding: 3px;
+    background-color: alpha(@wallust_bg, 0.98);
+    border-left: 1px solid #292D36;
+}
+
+#entry {
+    padding: 8px 9px;
+    margin: 2px 0;
+    background-color: #14161D;
+    border: 1px solid #242832;
+    border-left: 4px solid #393D47;
+    border-radius: 0;
+}
+
+#entry:nth-child(odd) {
+    background-color: #101218;
+}
+
+#entry:selected {
+    background-color: #2A0B12;
+    background-image: linear-gradient(
+        110deg,
+        #FF003C 0%,
+        #FF003C 4%,
+        #2A0B12 4%,
+        #2A0B12 100%
+    );
+    border: 1px solid #FF003C;
+    border-left: 5px solid #FCEE0A;
+}
+
+#text {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 14px;
+    color: @wallust_fg;
+    margin-left: 8px;
+}
+
+#entry:selected #text {
+    font-family: "Oxanium", sans-serif;
+    color: #FCEE0A;
+    font-weight: 900;
+    text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
+}
+
+#img {
+    margin-right: 7px;
+}
+
+#scroll {
+    margin-top: 4px;
+    background-color: alpha(@wallust_bg, 0.98);
+    border-top: 1px solid #393D47;
+}

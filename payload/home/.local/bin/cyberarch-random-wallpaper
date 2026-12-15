@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+DIR="${CYBERPUNK_WALLPAPER_DIR:-$HOME/Pictures/CyberArch}"
+
+mapfile -t IMAGES < <(
+    find "$DIR" -maxdepth 1 -type f \
+        -name 'home_screen_*.png' | sort
+)
+
+if ((${#IMAGES[@]} == 0)); then
+    echo "No CyberArch desktop wallpapers found in $DIR" >&2
+    exit 1
+fi
+
+SELECTED="$(printf '%s\n' "${IMAGES[@]}" | shuf -n 1)"
+
+echo "Random desktop wallpaper: $SELECTED"
+
+"$HOME/.local/bin/cyberarch-wallpaper" "$SELECTED"

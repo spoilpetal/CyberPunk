@@ -1,0 +1,4 @@
+[templates]
+waybar = { template = 'waybar.css', target = '~/.config/waybar/wallust-colors.css', pywal = true }
+kitty = { template = 'kitty.conf', target = '~/.local/share/cyberpunk-theme/kitty/wallust-colors.conf', pywal = true }
+wofi = { template = 'wofi.css', target = '~/.config/wofi/wallust-colors.css', pywal = true }

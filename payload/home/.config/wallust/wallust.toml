@@ -1,0 +1,3 @@
+[templates]
+waybar = { template = 'waybar.css', target = '~/.config/cyberarch/waybar/colors.css', pywal = true }
+kitty = { template = 'kitty.conf', target = '~/.config/cyberarch/kitty-wallust.conf', pywal = true }

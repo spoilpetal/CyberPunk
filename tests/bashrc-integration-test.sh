@@ -16,6 +16,7 @@ grep -Fqx 'alias ll="ls -lah"' "$TMP/staged"
 grep -Fqx "$BEGIN" "$TMP/staged"
 grep -Fqx "$END" "$TMP/staged"
 grep -Fqx '    source "$HOME/.local/share/cyberpunk-theme/shell/cyberpunk-prompt.sh"' "$TMP/staged"
+grep -Fqx 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac' "$TMP/staged"
 printf 'PASS: existing .bashrc content preserved and managed prompt block added\n'
 
 # Existing managed block is replaced, not duplicated.

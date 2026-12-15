@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>Cyberpunk preferences-system</title>
+  <rect x="8" y="8" width="112" height="112" rx="25"
+        fill="#090D16" stroke="#263449" stroke-width="2"/>
+  <path d="M64 17 L103 39 V89 L64 111 L25 89 V39 Z"
+        fill="#111827" stroke="#00E5FF" stroke-width="2.5"/>
+  <circle cx="95" cy="32" r="4" fill="#FF36C7"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    
+      <circle cx="64" cy="64" r="23" stroke="#00E5FF" stroke-width="5"/>
+      <circle cx="64" cy="64" r="9" stroke="#FF36C7" stroke-width="4"
+              fill="none"/>
+      <path d="M64 31 V40 M64 88 V97 M31 64 H40 M88 64 H97
+               M41 41 L47 47 M81 81 L87 87 M87 41 L81 47 M47 81 L41 87"
+            stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
+    
+  </g>
+</svg>

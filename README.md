@@ -74,7 +74,7 @@ Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/Cy
 - Dynamic wallpaper and Waybar color customization through `changewall`.
 - Terminal logo customization through `neochange`.
 - XDG desktop portal configuration.
-- SDDM login screen theme deployment.
+- SDDM login screen theme deployment and explicit active-theme selection.
 - Package installation through Pacman.
 - Managed file backups before deployment.
 - Installation planning mode.
@@ -94,6 +94,14 @@ Before running the installer, make sure you have:
 - Sufficient disk space for the desktop components and dependencies.
 
 The included configuration targets Hyprland 0.55 or newer.
+
+### Lightweight VM profile
+
+The configuration is suitable for a small test VM when the guest has at least
+2 CPU cores, 3 GB RAM, and 20 GB of virtual disk space. Keep the VM display
+resolution modest, avoid running multiple browsers/heavy applications during
+the first login, and leave SDDM disabled until the Hyprland session has been
+verified. The installer does not create partitions or resize the virtual disk.
 
 The package list is maintained in:
 
@@ -166,13 +174,40 @@ During installation:
 
 **SDDM is not enabled automatically.**
 
-If you choose Yes, the installer runs:
+If you choose Yes, the installer enables `sddm.service` for future boots. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. It does not start or restart the current graphical session, and it does not disable another display manager.
+
+After reboot, if the themed greeter does not appear, inspect the active display manager:
 
 ```bash
-sudo systemctl enable sddm.service
+systemctl status display-manager.service
+readlink -f /etc/systemd/system/display-manager.service
+systemctl get-default
 ```
 
-This enables SDDM for future boots. It does not start or restart the current graphical session.
+If another greeter is already enabled, resolve that conflict deliberately before switching to SDDM. Do not enable two display managers at once.
+
+#### SDDM emergency recovery
+
+If the screen goes black while SDDM starts, switch to a text console with
+`Ctrl+Alt+F3` (GNOME Boxes may expose this through its Send Key menu), log in,
+and run:
+
+```bash
+sudo systemctl disable --now sddm.service
+```
+
+This stops SDDM and prevents it from starting at the next boot. If a text-only
+boot is needed while diagnosing the greeter, use:
+
+```bash
+sudo systemctl set-default multi-user.target
+```
+
+After repairing the theme/display configuration, restore the graphical boot
+target with `sudo systemctl set-default graphical.target`. Only re-enable SDDM
+after confirming that it is the intended display manager. If the TTY is also
+unavailable, use the Arch ISO/live environment to repair the installed system;
+do not repeatedly restart the failing greeter.
 
 ### Important package note
 
@@ -261,9 +296,30 @@ However, the following have not been comprehensively tested:
 - Every graphics and input-device combination.
 - Every possible SDDM and Hyprland configuration.
 
+The rebuilt archive has passed its static verification suite and isolated mocked
+runtime tests for the percentage controls. It has **not** yet been boot-tested on
+the 3 GB RAM / 20 GB disk / 2-core GNOME Boxes guest. SDDM rendering and a complete
+login cycle must be verified on that VM before treating the greeter as proven.
+
 Successful testing on one system does not guarantee compatibility with every Arch Linux installation.
 
 ---
+
+## Repairing or updating an existing CyberPunk installation
+
+If CyberPunk was installed from an earlier archive, extract this updated package and
+run the installer again. It backs up the managed files before replacing them:
+
+```bash
+./scripts/verify.sh
+./scripts/install.sh --plan
+./scripts/install.sh --apply
+```
+
+Choose `YES` at the confirmation prompt. When asked whether to enable SDDM, choose
+`y` only if SDDM should be your display manager. Open a new terminal after the update
+so the `~/.local/bin` PATH addition is loaded. Existing display-manager conflicts
+must be checked before rebooting.
 
 ## Customization Tools
 
@@ -301,9 +357,39 @@ Example:
 changewall ~/Pictures/wallpaper.jpg
 ```
 
-The wallpaper and theme colors are updated together to maintain a consistent desktop appearance.
+The wallpaper and theme colors are updated together to maintain a consistent desktop appearance. `changewall --random` selects one of the bundled wallpapers.
 
 ---
+
+### Blur and transparency controls
+
+The three commands accept a percentage from `0%` to `100%`, including decimals
+such as `80.9%`. They require an active Hyprland session. The installer also adds
+`~/.local/bin` to Bash's PATH; open a new terminal or run `source ~/.bashrc` after
+updating an existing installation before using these commands.
+
+```bash
+backblur 81%
+backblur 80.9%
+
+wayblur 81%
+wayblur 80.9%
+
+uniblur 81%
+uniblur 80.9%
+```
+
+- `backblur` adjusts Hyprland's active and inactive application-window opacity and the compositor blur size (Hyprland applies that blur globally to eligible surfaces).
+- `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule. It is not limited to the panel background.
+- `uniblur` applies the application-window opacity/blur settings and the whole-Waybar opacity/blur settings together.
+
+The percentage controls opacity; Hyprland's blur size is mapped to its supported
+integer range (0–20). Waybar's window opacity is applied through GTK CSS, while
+Hyprland's layer rule supplies the backdrop blur. These are runtime changes and
+may need to be reapplied after a Hyprland restart. `backblur` changes the
+opacity of application windows, not only their backgrounds. GTK applications
+that do not expose translucent surfaces cannot be forced to render a true
+backdrop blur by CSS alone.
 
 ## Cyber Project Collection (Don't get idea about `CS`)
 

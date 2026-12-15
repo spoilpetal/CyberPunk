@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>Cyberpunk system-shutdown</title>
+  <rect x="8" y="8" width="112" height="112" rx="25"
+        fill="#090D16" stroke="#263449" stroke-width="2"/>
+  <path d="M64 17 L103 39 V89 L64 111 L25 89 V39 Z"
+        fill="#111827" stroke="#00E5FF" stroke-width="2.5"/>
+  <circle cx="95" cy="32" r="4" fill="#FF36C7"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    
+      <path d="M64 34 V64" stroke="#00E5FF" stroke-width="6"
+            stroke-linecap="round"/>
+      <path d="M48 44 A25 25 0 1 0 80 44"
+            stroke="#FF36C7" stroke-width="6"
+            stroke-linecap="round" fill="none"/>
+      <circle cx="64" cy="64" r="36" stroke="#A78BFA"
+              stroke-width="2" fill="none" stroke-dasharray="3 7"/>
+    
+  </g>
+</svg>

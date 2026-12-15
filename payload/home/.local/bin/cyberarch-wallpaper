@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+THEME_DIR="$HOME/.local/share/cyberpunk-theme"
+WALLUST_DIR="$THEME_DIR/wallust"
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: cyberarch-wallpaper /path/to/wallpaper" >&2
+    exit 1
+fi
+
+[[ -f "$1" ]] || {
+    echo "Wallpaper file not found: $1" >&2
+    exit 1
+}
+
+WALLPAPER="$(realpath -- "$1")"
+
+for cmd in awww awww-daemon wallust waybar hyprctl; do
+    command -v "$cmd" >/dev/null || {
+        echo "Required command missing: $cmd" >&2
+        exit 1
+    }
+done
+
+mkdir -p "$HOME/.local/state/cyberpunk-theme" "$HOME/.cache"
+
+echo "Generating wallpaper colour palette..."
+wallust run -d "$WALLUST_DIR" "$WALLPAPER"
+
+echo "Applying wallpaper..."
+if ! pgrep -x awww-daemon >/dev/null; then
+    awww-daemon >"$HOME/.cache/awww-daemon.log" 2>&1 &
+fi
+
+ready=0
+for attempt in {1..20}; do
+    if awww query >/dev/null 2>&1; then
+        ready=1
+        break
+    fi
+    sleep 0.25
+done
+[[ "$ready" == 1 ]] || {
+    echo "awww daemon did not become ready; see ~/.cache/awww-daemon.log" >&2
+    exit 1
+}
+
+awww img "$WALLPAPER"
+
+state_tmp="$(mktemp "$HOME/.local/state/cyberpunk-theme/.last-wallpaper.XXXXXX")"
+printf '%s\n' "$WALLPAPER" > "$state_tmp"
+mv -f -- "$state_tmp" "$HOME/.local/state/cyberpunk-theme/last-wallpaper"
+
+echo "Updating Hyprland borders..."
+"$THEME_DIR/hypr/wallpaper-borders.sh"
+
+echo "Restarting Cyberpunk Waybar..."
+pkill -x waybar 2>/dev/null || true
+sleep 1
+
+waybar \
+    -c "$HOME/.config/waybar/config.jsonc" \
+    -s "$HOME/.config/waybar/style.css" \
+    > "$HOME/.cache/cyberpunk-waybar.log" 2>&1 &
+
+echo "Cyberpunk wallpaper and colour theme applied."

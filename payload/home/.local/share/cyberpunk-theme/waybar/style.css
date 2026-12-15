@@ -1,0 +1,222 @@
+@import url("wallust-colors.css");
+@import url("blur-opacity.css");
+
+/* =====================================================
+   CYBERPUNK // NIGHT CITY
+   STREET-TECH SYSTEM STATUS INTERFACE
+   ===================================================== */
+
+* {
+    font-family: "Rajdhani", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: none;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @wallust_fg;
+}
+
+/* Main structural panels */
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background: @cyber_waybar_bg;
+    border: 1px solid #343741;
+    border-top: 3px solid #FF003C;
+    border-bottom: 2px solid #FCEE0A;
+    padding: 3px 7px;
+}
+
+/* Identity */
+
+#custom-brand {
+    color: #FCEE0A;
+    background: #FF003C;
+    font-family: "Oxanium", sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
+    padding: 0 12px;
+    margin: 0 5px 0 0;
+}
+
+/* Workspaces */
+
+#workspaces {
+    padding: 0 3px;
+}
+
+#workspaces button {
+    color: #9297A2;
+    background: #14161C;
+    border: 1px solid #30343E;
+    border-bottom: 2px solid #555B66;
+    padding: 0 10px;
+    margin: 1px 3px;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    transition: none;
+}
+
+#workspaces button.active {
+    color: @wallust_bg;
+    background: #FCEE0A;
+    border: 1px solid #FF003C;
+    border-bottom: 3px solid #FF003C;
+}
+
+#workspaces button.urgent {
+    color: #F5F5F5;
+    background: #FF003C;
+    border: 1px solid #FCEE0A;
+}
+
+#workspaces button:hover {
+    color: #F5F5F5;
+    background: #2A0B12;
+    border: 1px solid #FF003C;
+}
+
+
+/* Active application */
+
+#window {
+    color: #F5F5F5;
+    background: #151820;
+    border-left: 4px solid #FCEE0A;
+    border-right: 2px solid #FCEE0A;
+    border-bottom: 2px solid #FF003C;
+    padding: 0 16px;
+    font-family: "Oxanium", sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
+}
+
+/* System diagnostics */
+
+#cpu,
+#memory,
+#network,
+#pulseaudio,
+#battery {
+    font-family: "Oxanium", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    background: #14161C;
+    border-left: 2px solid #343945;
+    border-bottom: 2px solid #343945;
+    padding: 0 9px;
+    margin: 0 2px;
+}
+
+#cpu {
+    color: #FCEE0A;
+    border-top: 2px solid #FCEE0A;
+    text-shadow: 1px 0 #FCEE0A, -1px 0 #FF003C;
+}
+
+#memory {
+    color: #FCEE0A;
+    border-top: 2px solid #FF003C;
+    text-shadow: 1px 0 #FCEE0A, -1px 0 #FCEE0A;
+}
+
+#network {
+    color: #FCEE0A;
+    border-top: 2px solid #FCEE0A;
+    text-shadow: 1px 0 #FF003C, -1px 0 #FCEE0A;
+}
+
+#pulseaudio {
+    color: #FCEE0A;
+    border-top: 2px solid #FCEE0A;
+    text-shadow: 1px 0 #FCEE0A, -1px 0 #FF003C;
+}
+
+#pulseaudio.muted {
+    color: #858A95;
+    border-top: 2px solid #555B66;
+}
+
+#battery {
+    color: #FCEE0A;
+    border-top: 2px solid #FCEE0A;
+    text-shadow: 1px 0 #FCEE0A, -1px 0 #FF003C;
+}
+
+#battery.warning {
+    color: #FF9D00;
+    border-top: 2px solid #FF9D00;
+}
+
+#battery.critical {
+    color: #F5F5F5;
+    background: #FF003C;
+    border-top: 2px solid #FCEE0A;
+}
+
+/* Clock */
+
+#clock {
+    font-family: "Oxanium", sans-serif;
+    font-size: 13px;
+    color: #FCEE0A;
+    background: #FF003C;
+    border-bottom: 3px solid #FCEE0A;
+    padding: 0 11px;
+    margin: 0 3px;
+    font-weight: 900;
+    text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
+}
+
+/* Tray */
+
+#tray {
+    background: #14161C;
+    border-top: 2px solid #555B66;
+    border-bottom: 2px solid #555B66;
+    padding: 0 8px;
+    margin: 0 2px;
+}
+
+/* Hide control */
+
+#custom-hide {
+    color: #FCEE0A;
+    background: #FF003C;
+    font-size: 17px;
+    font-weight: 900;
+    padding: 0 11px;
+    margin-left: 4px;
+    border-bottom: 3px solid #FCEE0A;
+}
+
+#custom-hide:hover {
+    color: @wallust_bg;
+    background: #FCEE0A;
+    border-bottom: 3px solid #FF003C;
+}
+
+/* Tooltips */
+
+tooltip {
+    background: @cyber_waybar_bg;
+    color: #F5F5F5;
+    border: 2px solid #FF003C;
+    border-top: 3px solid #FCEE0A;
+    padding: 5px;
+}
+
+tooltip label {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    color: #FCEE0A;
+    font-weight: 700;
+}

@@ -1,0 +1,71 @@
+[global]
+    monitor = 0
+    follow = none
+
+    width = 340
+    height = (0, 300)
+    origin = top-right
+    offset = (12, 48)
+    notification_limit = 5
+
+    font = "Noto Sans 10"
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+
+    padding = 10
+    horizontal_padding = 12
+    text_icon_padding = 10
+
+    frame_width = 3
+    frame_color = "#FF003C"
+    gap_size = 8
+    separator_color = frame
+
+    corner_radius = 0
+    transparency = 0
+
+    progress_bar = true
+    progress_bar_height = 6
+    progress_bar_frame_width = 1
+    progress_bar_corner_radius = 0
+
+    indicate_hidden = yes
+    sort = urgency
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_age_threshold = 60
+
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 48
+    icon_corner_radius = 0
+
+    mouse_left_click = close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
+
+[urgency_low]
+    background = "#0A0B10"
+    foreground = "#858995"
+    frame_color = "#353943"
+    highlight = "#FCEE0A"
+    timeout = 5
+    default_icon = dialog-information
+
+[urgency_normal]
+    background = "#0A0B10"
+    foreground = "#F5F5F5"
+    frame_color = "#FF003C"
+    highlight = "#FCEE0A"
+    timeout = 8
+    default_icon = dialog-information
+
+[urgency_critical]
+    background = "#24060C"
+    foreground = "#FFFFFF"
+    frame_color = "#FCEE0A"
+    highlight = "#FF003C"
+    timeout = 0
+    default_icon = dialog-warning

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if pgrep -x dunst >/dev/null 2>&1; then
+    exit 0
+fi
+exec dunst

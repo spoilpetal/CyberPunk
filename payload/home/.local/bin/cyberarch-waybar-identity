@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WORDS=(
+    cyberware
+    netrunner
+    edgerunner
+    samurai
+    afterlife
+    chrome
+    blackwall
+    nightcity
+    ripperdoc
+    overdrive
+    nomad
+    arasaka
+)
+
+WORD="$(printf '%s\n' "${WORDS[@]}" | shuf -n 1)"
+
+printf '%s\x27s %s\n' "$(whoami)" "$WORD"

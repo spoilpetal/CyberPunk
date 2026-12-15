@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+source "$HOME/.local/bin/cyberarch-blur-common"
+[[ $# -eq 1 ]] || { echo "Usage: uniblur <0-100%>"; exit 2; }
+p="$(parse_percent "$1")"
+need_hypr
+size="$(blur_size "$p")"
+hyprctl keyword decoration:blur:enabled true >/dev/null
+hyprctl keyword decoration:blur:size "$size" >/dev/null
+hyprctl keyword decoration:blur:passes 2 >/dev/null
+hyprctl keyword decoration:active_opacity "$p" >/dev/null
+hyprctl keyword decoration:inactive_opacity "$p" >/dev/null
+mkdir -p "$HOME/.local/state/cyberpunk-theme"
+printf '%s\n' "$p" > "$HOME/.local/state/cyberpunk-theme/waybar-opacity"
+apply_waybar_blur "$p"
+printf 'Application opacity/blur and whole-Waybar opacity/blur set to %s (blur size %s).\n' "$1" "$size"

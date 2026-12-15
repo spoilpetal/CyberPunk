@@ -43,6 +43,7 @@ cyber_bashrc_stage() {
     cat -- "$base" > "$staged" || return 1
     {
         printf '\n%s\n' "$begin"
+        printf 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac\n'
         printf 'if [[ -r "$HOME/%s" ]]; then\n' "$source_relative"
         printf '    source "$HOME/%s"\n' "$source_relative"
         printf 'fi\n'

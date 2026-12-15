@@ -1,0 +1,146 @@
+/* CYBERPUNK // NIGHT CITY — GTK 4 */
+
+* {
+    font-family: "Noto Sans", sans-serif;
+    outline-color: #FCEE0A;
+    caret-color: #FCEE0A;
+}
+
+window,
+.background {
+    background-color: #0A0B10;
+    color: #F5F5F5;
+}
+
+headerbar {
+    background-color: #101116;
+    color: #FFFFFF;
+    border: 0;
+    border-bottom: 3px solid #FF003C;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+headerbar button {
+    background-color: #191B22;
+    border: 1px solid #FF003C;
+    border-radius: 0;
+}
+
+button {
+    background-image: none;
+    background-color: #191B22;
+    color: #F5F5F5;
+    border: 1px solid #55505A;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 6px 10px;
+}
+
+button:hover {
+    background-color: #35121C;
+    color: #FCEE0A;
+    border: 2px solid #FF003C;
+}
+
+button:active,
+button:checked {
+    background-color: #4A1020;
+    color: #FFFFFF;
+    border: 2px solid #FCEE0A;
+}
+
+entry,
+spinbutton,
+textview {
+    background-color: #07080B;
+    color: #FFFFFF;
+    border: 2px solid #353943;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+entry:focus,
+spinbutton:focus,
+textview:focus {
+    border-color: #FF003C;
+}
+
+popover,
+popover contents,
+menu,
+.menu {
+    background-color: #0A0B10;
+    color: #F5F5F5;
+    border: 2px solid #FF003C;
+    border-radius: 0;
+}
+
+modelbutton:hover,
+menuitem:hover {
+    background-color: #35121C;
+    color: #FCEE0A;
+}
+
+listview,
+list,
+.navigation-sidebar,
+.sidebar {
+    background-color: #101116;
+    color: #F5F5F5;
+}
+
+row:selected,
+listview row:selected {
+    background-color: #35121C;
+    color: #FCEE0A;
+    border-left: 3px solid #FF003C;
+}
+
+checkbutton check,
+radiobutton radio {
+    background-color: #101116;
+    border: 2px solid #FF003C;
+    border-radius: 0;
+}
+
+checkbutton check:checked,
+radiobutton radio:checked {
+    background-color: #FF003C;
+    border-color: #FCEE0A;
+}
+
+scale trough,
+progressbar trough {
+    background-color: #292027;
+    border: 1px solid #55505A;
+    border-radius: 0;
+}
+
+scale highlight,
+progressbar progress {
+    background-color: #FF003C;
+    border-radius: 0;
+}
+
+scrollbar slider {
+    background-color: #55505A;
+    border-radius: 0;
+}
+
+scrollbar slider:hover {
+    background-color: #FF003C;
+}
+
+tooltip {
+    background-color: #101116;
+    color: #FFFFFF;
+    border: 2px solid #FF003C;
+    border-radius: 0;
+}
+
+separator {
+    background-color: #FF003C;
+    min-height: 1px;
+    min-width: 1px;
+}

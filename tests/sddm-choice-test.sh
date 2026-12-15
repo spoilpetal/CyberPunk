@@ -38,3 +38,8 @@ if grep -Eq 'systemctl (start|restart|disable) sddm' "$PROJECT_DIR/scripts/sddm-
     fail 'SDDM helper unexpectedly starts, restarts, or disables the service'
 fi
 pass 'SDDM helper only enables boot service when explicitly selected'
+
+if ! grep -Fqx 'Current=night-city-blackwall' "$PROJECT_DIR/payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf"; then
+    fail 'SDDM theme selection config is missing or incorrect'
+fi
+pass 'SDDM theme is explicitly selected in the installed SDDM config'

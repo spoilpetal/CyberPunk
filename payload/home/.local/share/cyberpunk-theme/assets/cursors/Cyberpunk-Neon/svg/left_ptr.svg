@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64" height="64" viewBox="0 0 64 64">
+
+  <defs>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Neon triangular pointer -->
+  <path d="M9 5 L9 51 L21 39 L30 57
+           L39 53 L30 35 L47 34 Z"
+        fill="#090D16"
+        stroke="#00E5FF"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        filter="url(#glow)"/>
+
+  <!-- Inner highlight -->
+  <path d="M14 13 L14 39 L22 31 L29 46"
+        fill="none"
+        stroke="#E8F7FF"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Magenta energy detail -->
+  <path d="M34 42 L39 50"
+        fill="none"
+        stroke="#FF36C7"
+        stroke-width="3"
+        stroke-linecap="round"/>
+</svg>

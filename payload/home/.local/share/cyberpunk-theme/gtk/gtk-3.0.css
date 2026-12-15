@@ -1,0 +1,89 @@
+/* CYBERPUNK // NIGHT CITY GTK 3 */
+
+* {
+    font-family: "Noto Sans", sans-serif;
+    outline-color: #FCEE0A;
+    -gtk-secondary-caret-color: #FF003C;
+}
+
+window,
+dialog {
+    background-color: #0A0B10;
+    color: #F5F5F5;
+}
+
+headerbar {
+    background: #101116;
+    color: #FFFFFF;
+    border-bottom: 2px solid #FF003C;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+button {
+    background-image: none;
+    background-color: #191B22;
+    color: #F5F5F5;
+    border: 1px solid #353943;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+button:hover {
+    background-color: #292027;
+    border-color: #FF003C;
+}
+
+button:active,
+button:checked {
+    background-color: #3A101B;
+    border-color: #FCEE0A;
+}
+
+entry,
+textview,
+spinbutton {
+    background-color: #07080B;
+    color: #FFFFFF;
+    border: 1px solid #353943;
+    border-radius: 0;
+    caret-color: #FCEE0A;
+}
+
+entry:focus,
+textview:focus {
+    border-color: #FF003C;
+}
+
+menu,
+.menu,
+popover {
+    background-color: #0A0B10;
+    color: #F5F5F5;
+    border: 1px solid #FF003C;
+    border-radius: 0;
+}
+
+menuitem:hover,
+modelbutton:hover {
+    background-color: #35121C;
+    color: #FCEE0A;
+}
+
+selection,
+*:selected {
+    background-color: #FF003C;
+    color: #FFFFFF;
+}
+
+check,
+radio {
+    color: #FCEE0A;
+}
+
+tooltip {
+    background-color: #101116;
+    color: #FFFFFF;
+    border: 1px solid #FF003C;
+    border-radius: 0;
+}

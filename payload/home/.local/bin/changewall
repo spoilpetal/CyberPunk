@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+    printf 'Usage: changewall /path/to/wallpaper\n       changewall --random\n'
+    exit 0
+fi
+
+if [[ $# -eq 0 || ( $# -eq 1 && "$1" == "--random" ) ]]; then
+    exec "$HOME/.local/bin/cyberarch-random-wallpaper"
+fi
+if [[ $# -ne 1 ]]; then
+    printf 'Usage: changewall /path/to/wallpaper\n' >&2
+    exit 2
+fi
+exec "$HOME/.local/bin/cyberarch-wallpaper" "$1"

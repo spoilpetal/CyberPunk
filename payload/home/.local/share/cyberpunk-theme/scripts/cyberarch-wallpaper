@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: changewall /path/to/wallpaper" >&2
+    exit 1
+fi
+
+[[ -f "$1" ]] || {
+    echo "Wallpaper file not found: $1" >&2
+    exit 1
+}
+
+WALLPAPER="$(realpath -- "$1")"
+
+for cmd in awww awww-daemon wallust waybar; do
+    command -v "$cmd" >/dev/null || {
+        echo "Required command missing: $cmd" >&2
+        exit 1
+    }
+done
+
+mkdir -p "$HOME/.local/state/cyberpunk-theme" "$HOME/.cache"
+
+echo "Generating wallpaper colour palette..."
+wallust run -d "$PROJECT/wallust" "$WALLPAPER"
+
+echo "Applying wallpaper..."
+if ! pgrep -x awww-daemon >/dev/null; then
+    awww-daemon >"$HOME/.cache/awww-daemon.log" 2>&1 &
+    sleep 2
+fi
+
+awww img "$WALLPAPER"
+
+printf '%s\n' "$WALLPAPER" \
+    > "$HOME/.local/state/cyberpunk-theme/last-wallpaper"
+
+echo "Restarting Cyberpunk Waybar..."
+pkill -x waybar 2>/dev/null || true
+sleep 1
+
+waybar \
+    -c "$PROJECT/waybar/config.jsonc" \
+    -s "$PROJECT/waybar/style.css" \
+    > "$HOME/.cache/cyberpunk-waybar.log" 2>&1 &
+
+echo "Cyberpunk wallpaper and colour theme applied."
