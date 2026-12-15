@@ -47,6 +47,7 @@ cyber_bashrc_stage() {
         printf 'if [[ -r "$HOME/%s" ]]; then\n' "$source_relative"
         printf '    source "$HOME/%s"\n' "$source_relative"
         printf 'fi\n'
+        printf 'changwall() { "$HOME/.local/bin/changewall" "$@"; }\n'
         printf '%s\n' "$end"
     } >> "$staged" || return 1
     chmod 600 "$staged" || return 1
