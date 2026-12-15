@@ -184,7 +184,8 @@ if grep -Fq 'decoration:active_opacity' payload/home/.local/bin/backblur &&
    grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'border-top: 5px solid #FCEE0A' payload/home/.config/wofi/style.css &&
-   grep -Fq 'no backup created' payload/home/.local/bin/neochange &&
+   grep -Fq 'without creating a backup' payload/home/.local/bin/neochange &&
+   grep -Fq 'changwall()' scripts/bashrc-integration.sh &&
    [[ -f payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf ]] &&
    grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf &&
    grep -Fq 'sudo find "$SDDM_THEME" -type d -exec chmod 755' scripts/install.sh; then
