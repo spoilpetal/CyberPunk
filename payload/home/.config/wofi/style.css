@@ -1,15 +1,14 @@
-@import url("wallust-colors.css");
-
 /* NIGHT CITY // STREET-TECH INTERFACE */
 
 * {
-    font-family: "Rajdhani", sans-serif;
+    font-family: "Rajdhani", "Noto Color Emoji", sans-serif;
     font-size: 14px;
     font-weight: 700;
 }
 
 window {
-    background-color: @wallust_bg;
+    background-color: #0A0B10;
+    background-image: none;
     color: @wallust_fg;
     border: 2px solid #FF003C;
     border-top: 5px solid #FCEE0A;
@@ -18,7 +17,8 @@ window {
 
 #outer-box {
     padding: 10px;
-    background-color: alpha(@wallust_bg, 0.97);
+    background-color: #0A0B10;
+    background-image: none;
     border: 2px solid #353943;
     border-top: 6px solid #FF003C;
     border-left: 5px solid #FCEE0A;
@@ -40,7 +40,7 @@ window {
     border: 1px solid #555B68;
     border-bottom: 3px solid #FCEE0A;
     border-radius: 0;
-    font-family: "Oxanium", sans-serif;
+    font-family: "Oxanium", "Noto Color Emoji", sans-serif;
     font-size: 15px;
     font-weight: 900;
     text-shadow: 2px 0 #FCEE0A, -2px 0 #FF003C;
@@ -48,7 +48,8 @@ window {
 
 #inner-box {
     padding: 3px;
-    background-color: alpha(@wallust_bg, 0.98);
+    background-color: #0A0B10;
+    background-image: none;
     border-left: 1px solid #292D36;
 }
 
