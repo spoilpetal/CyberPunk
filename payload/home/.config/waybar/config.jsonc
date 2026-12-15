@@ -38,32 +38,32 @@
     },
     "cpu": {
         "interval": 3,
-        "format": "CPU {usage}%"
+        "format": "⚙️ CPU {usage}%"
     },
     "memory": {
         "interval": 5,
-        "format": "RAM {percentage}%"
+        "format": "🧠 RAM {percentage}%"
     },
     "network": {
         "interval": 5,
-        "format-wifi": "NET {signalStrength}%",
-        "format-ethernet": "NET WIRED",
-        "format-disconnected": "NET OFF"
+        "format-wifi": "📶 NET {signalStrength}%",
+        "format-ethernet": "🌐 NET WIRED",
+        "format-disconnected": "📡 NET OFF"
     },
     "pulseaudio": {
-        "format": "VOL {volume}%",
-        "format-muted": "VOL MUTED"
+        "format": "🔊 VOL {volume}%",
+        "format-muted": "🔇 VOL MUTED"
     },
     "battery": {
         "states": {
             "warning": 30,
             "critical": 15
         },
-        "format": "BAT {capacity}%",
-        "format-charging": "BAT +{capacity}%",
-        "format-plugged": "BAT AC",
-        "format-warning": "BAT LOW {capacity}%",
-        "format-critical": "BAT ALERT {capacity}%"
+        "format": "🔋 BAT {capacity}%",
+        "format-charging": "🔌 BAT +{capacity}%",
+        "format-plugged": "🔌 BAT AC",
+        "format-warning": "⚠️ BAT LOW {capacity}%",
+        "format-critical": "🚨 BAT ALERT {capacity}%"
     },
     "clock": {
         "interval": 1,
