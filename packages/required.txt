@@ -19,6 +19,8 @@ xdg-desktop-portal
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 sddm
+qt6-base
+qt6-declarative
 noto-fonts
 noto-fonts-emoji
 ttf-rajdhani
