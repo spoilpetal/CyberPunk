@@ -209,7 +209,7 @@ else
     bad 'Animated RGB window glow control tests'
 fi
 
-if grep -Fq 'decoration.glow' payload/home/.config/hypr/hyprland.lua &&
+if grep -Fq 'glow = {' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'leaf = "shadowangle"' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'leaf = "glowangle"' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'cyberarch-glow toggle' payload/home/.config/hypr/hyprland.lua; then
