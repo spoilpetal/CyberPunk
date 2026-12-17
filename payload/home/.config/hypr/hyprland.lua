@@ -316,6 +316,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-screenshot"))
 -- Cyberpunk Waybar show/hide
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-toggle-waybar"))
+-- Toggle the animated RGB window halo.
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-glow toggle"))
 
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
