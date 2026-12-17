@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cyberarch"
+STATE_FILE="$STATE_DIR/rgb-glow.state"
+
+usage() {
+    cat <<'EOF'
+Usage: cyberarch-glow [on|off|toggle|low|medium|high|status]
+
+Controls CyberPunk's native Hyprland RGB window shadow and inner glow.
+  on       Enable the default medium glow
+  off      Disable RGB glow and restore the normal dark window shadow
+  toggle   Toggle between off and the last enabled intensity
+  low      Subtle RGB halo
+  medium   Balanced RGB halo (default)
+  high     Strong RGB halo
+  status   Show the last applied setting
+EOF
+}
+
+read_state() {
+    if [[ -f "$STATE_FILE" && ! -L "$STATE_FILE" ]]; then
+        IFS= read -r saved < "$STATE_FILE" || true
+        case "$saved" in
+            off|low|medium|high) printf '%s\n' "$saved"; return ;;
+        esac
+    fi
+    printf 'medium\n'
+}
+
+save_state() {
+    local value="$1" temporary
+    mkdir -p -- "$STATE_DIR"
+    temporary="$(mktemp "$STATE_DIR/.rgb-glow.XXXXXX")"
+    printf '%s\n' "$value" > "$temporary"
+    chmod 600 "$temporary"
+    mv -f -- "$temporary" "$STATE_FILE"
+}
+
+apply_glow() {
+    local mode="$1"
+    local shadow_range glow_range alpha
+    local lua
+
+    case "$mode" in
+        off)
+            lua='hl.config({decoration={shadow={enabled=true,range=5,render_power=1,color=0xee1a1a1a},glow={enabled=false}}}); hl.animation({leaf="shadowangle",enabled=false}); hl.animation({leaf="glowangle",enabled=false})'
+            ;;
+        low)
+            shadow_range=14; glow_range=8; alpha=66
+            ;;
+        medium)
+            shadow_range=28; glow_range=18; alpha=88
+            ;;
+        high)
+            shadow_range=42; glow_range=28; alpha=AA
+            ;;
+        *)
+            printf 'Invalid glow mode: %s\n' "$mode" >&2
+            usage >&2
+            return 2
+            ;;
+    esac
+
+    if [[ "$mode" != off ]]; then
+        lua=$(cat <<LUA
+hl.config({
+    decoration = {
+        shadow = {
+            enabled = true,
+            range = $shadow_range,
+            render_power = 2,
+            color = {
+                colors = {
+                    "rgba(FF003C$alpha)",
+                    "rgba(FCEE0A$alpha)",
+                    "rgba(00E5FF$alpha)"
+                },
+                angle = 45
+            }
+        },
+        glow = {
+            enabled = true,
+            range = $glow_range,
+            render_power = 2,
+            color = {
+                colors = {
+                    "rgba(FF003C$alpha)",
+                    "rgba(FCEE0A$alpha)",
+                    "rgba(00E5FF$alpha)"
+                },
+                angle = 45
+            }
+        }
+    }
+})
+hl.animation({ leaf = "shadowangle", enabled = true, speed = 60, bezier = "linear", style = "loop" })
+hl.animation({ leaf = "glowangle", enabled = true, speed = 60, bezier = "linear", style = "loop" })
+LUA
+)
+    fi
+
+    if ! hyprctl eval "$lua"; then
+        printf 'Could not apply RGB glow. Is this a running Hyprland Lua session?\n' >&2
+        return 1
+    fi
+    save_state "$mode"
+    printf 'CyberPunk RGB glow: %s\n' "$mode"
+}
+
+command_name="${1:-status}"
+case "$command_name" in
+    --help|-h|help)
+        usage
+        exit 0
+        ;;
+    status)
+        printf 'CyberPunk RGB glow: %s\n' "$(read_state)"
+        ;;
+    apply-saved)
+        apply_glow "$(read_state)"
+        ;;
+    toggle)
+        current="$(read_state)"
+        if [[ "$current" == off ]]; then
+            apply_glow medium
+        else
+            apply_glow off
+        fi
+        ;;
+    on)
+        apply_glow medium
+        ;;
+    off|low|medium|high)
+        apply_glow "$command_name"
+        ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac
