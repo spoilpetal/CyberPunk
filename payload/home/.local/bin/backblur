@@ -6,7 +6,7 @@ STATE_FILE="$STATE_DIR/backblur.state"
 CONFIG_DIR="$HOME/.config/hypr"
 LUA_FILE="$CONFIG_DIR/backblur.lua"
 usage() {
-  printf '%s\n' 'Usage: backblur <0-100%> | -active <0-100%> | -inactive <0-100%> | status | off' 'Percentages map directly to Hyprland opacity (60%% = 0.60).' 'Hyprland applies opacity to the entire window, not only its background.'
+  printf '%s\n' 'Usage: backblur <0-100%> | -active <0-100%> | -inactive <0-100%> | status | off' 'Percentages map directly to Hyprland opacity (60% = 0.60).' 'Hyprland applies opacity to the entire window, not only its background.'
 }
 load_values() {
   ACTIVE=0.9000; INACTIVE=0.8600
