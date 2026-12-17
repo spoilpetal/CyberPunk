@@ -180,10 +180,12 @@ else
     bad 'Managed Bash integration tests'
 fi
 
-# Regression checks for background-only BackBlur, Waybar, Wofi, neochange, and SDDM paths.
-if grep -Fq 'background_opacity %s' payload/home/.local/bin/backblur &&
-   grep -Fq 'cyberarch-transparency.conf' payload/home/.config/kitty/kitty.conf &&
-   ! grep -Eq 'decoration:(active|inactive|fullscreen)_opacity' payload/home/.local/bin/backblur &&
+# Regression checks for full-range Hyprland BackBlur, Waybar, Wofi, neochange, and SDDM paths.
+if grep -Fq 'decoration:active_opacity' payload/home/.local/bin/backblur &&
+   grep -Fq 'decoration:inactive_opacity' payload/home/.local/bin/backblur &&
+   grep -Fq 'parse_percent "$1"' payload/home/.local/bin/backblur &&
+   grep -Fq 'opacity="1.0000"' payload/home/.local/bin/backblur &&
+   ! grep -Fq 'background_opacity' payload/home/.local/bin/backblur &&
    grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
@@ -193,9 +195,9 @@ if grep -Fq 'background_opacity %s' payload/home/.local/bin/backblur &&
    [[ -f payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf ]] &&
    grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf &&
    grep -Fq 'sudo find "$SDDM_THEME" -type d -exec chmod 755' scripts/install.sh; then
-    pass 'Opacity controls, pinned launcher accents, neochange, and SDDM deployment safeguards'
+    pass 'Hyprland BackBlur range, Waybar opacity, pinned launcher accents, neochange, and SDDM deployment safeguards'
 else
-    bad 'Opacity controls, pinned launcher accents, neochange, and SDDM deployment safeguards'
+    bad 'Hyprland BackBlur range, Waybar opacity, pinned launcher accents, neochange, or SDDM deployment safeguards'
 fi
 
 if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh && tests/blur-controls-test.sh; then
