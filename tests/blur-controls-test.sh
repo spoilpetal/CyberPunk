@@ -8,15 +8,24 @@ MOCK_BIN="$TEMP_ROOT/bin"
 MOCK_LOG="$TEMP_ROOT/mock.log"
 mkdir -p "$TEST_HOME/.local/bin" "$TEST_HOME/.config/waybar" "$TEST_HOME/.config/hypr" "$MOCK_BIN"
 export HOME="$TEST_HOME" MOCK_LOG HYPRLAND_INSTANCE_SIGNATURE="cyberpunk-test" PATH="$MOCK_BIN:$PATH"
-for name in hyprctl pkill sleep waybar; do
-    case "$name" in
-        hyprctl) body='printf "hyprctl %s\\n" "$*" >> "$MOCK_LOG"' ;;
-        waybar) body='printf "waybar %s\\n" "$*" >> "$MOCK_LOG"' ;;
-        *) body='exit 0' ;;
-    esac
-    printf '#!/usr/bin/env bash\\n%s\\n' "$body" > "$MOCK_BIN/$name"
-    chmod 755 "$MOCK_BIN/$name"
-done
+cat > "$MOCK_BIN/hyprctl" <<'MOCK'
+#!/usr/bin/env bash
+printf 'hyprctl %s\\n' "$*" >> "$MOCK_LOG"
+MOCK
+cat > "$MOCK_BIN/pkill" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+cat > "$MOCK_BIN/sleep" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+cat > "$MOCK_BIN/waybar" <<'MOCK'
+#!/usr/bin/env bash
+printf 'waybar %s\\n' "$*" >> "$MOCK_LOG"
+MOCK
+chmod 755 "$MOCK_BIN/"*
+
 for name in cyberarch-blur-common backblur wayblur uniblur; do install -m 755 "$PROJECT_DIR/payload/home/.local/bin/$name" "$TEST_HOME/.local/bin/$name"; done
 for name in config.jsonc style.css wallust-colors.css; do install -m 644 "$PROJECT_DIR/payload/home/.config/waybar/$name" "$TEST_HOME/.config/waybar/$name"; done
 install -m 644 "$PROJECT_DIR/payload/home/.config/hypr/hyprland.lua" "$TEST_HOME/.config/hypr/hyprland.lua"

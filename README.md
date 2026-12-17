@@ -327,7 +327,7 @@ CyberPunk includes two small customization utilities.
 
 ### neochange
 
-`neochange` changes the distribution logo displayed by the terminal system-information utility.
+`neochange` changes the artwork displayed by Neofetch and explicitly selects the Chafa image backend in its active config.
 
 Usage:
 
@@ -393,14 +393,6 @@ remains blurred through translucent windows.
 The percentage is the window opacity (for example, `80.9%` means 80.9%
 opaque / 19.1% transparent). Window-specific opacity rules can further
 multiply or override the global opacity.
-
-Hyprland's compositor blur remains controlled by the existing Hyprland
-configuration. The Kitty background must contain transparent pixels for the
-compositor to blur content behind it. Other applications need their own
-background-transparency support; this release implements and verifies the
-Kitty adapter only. GTK and Qt applications that do not expose suitable
-transparent surfaces cannot be made background-transparent universally by a
-single compositor opacity setting.
 
 ### Animated RGB window glow
 
