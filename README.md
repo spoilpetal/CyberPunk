@@ -379,17 +379,22 @@ uniblur 81%
 uniblur 80.9%
 ```
 
-- `backblur` adjusts Hyprland's active and inactive application-window opacity and the compositor blur size (Hyprland applies that blur globally to eligible surfaces).
+- `backblur` changes **Kitty's background opacity only** through Kitty's native `background_opacity` setting. It does not change Hyprland active/inactive window opacity, so terminal text and foreground controls remain opaque.
 - `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule. It is not limited to the panel background.
-- `uniblur` applies the application-window opacity/blur settings and the whole-Waybar opacity/blur settings together.
+- `uniblur` combines Kitty background transparency with whole-Waybar opacity. It does not fade application-window foregrounds.
 
-The percentage controls opacity; Hyprland's blur size is mapped to its supported
-integer range (0–20). Waybar's window opacity is applied through GTK CSS, while
-Hyprland's layer rule supplies the backdrop blur. These are runtime changes and
-may need to be reapplied after a Hyprland restart. `backblur` changes the
-opacity of application windows, not only their backgrounds. GTK applications
-that do not expose translucent surfaces cannot be forced to render a true
-backdrop blur by CSS alone.
+The Kitty transparency setting is written to
+`~/.config/kitty/cyberarch-transparency.conf`. Open a new Kitty window or
+reload Kitty's configuration with `Ctrl+Shift+F5` after changing it.
+`backblur off` restores an opaque Kitty background.
+
+Hyprland's compositor blur remains controlled by the existing Hyprland
+configuration. The Kitty background must contain transparent pixels for the
+compositor to blur content behind it. Other applications need their own
+background-transparency support; this release implements and verifies the
+Kitty adapter only. GTK and Qt applications that do not expose suitable
+transparent surfaces cannot be made background-transparent universally by a
+single compositor opacity setting.
 
 ## Cyber Project Collection (Don't get idea about `CS`)
 
