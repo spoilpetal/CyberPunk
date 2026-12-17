@@ -180,10 +180,10 @@ else
     bad 'Managed Bash integration tests'
 fi
 
-# Regression checks for the repaired opacity, Waybar, Wofi, neochange, and SDDM paths.
-if grep -Fq 'decoration:active_opacity' payload/home/.local/bin/backblur &&
-   grep -Fq 'decoration:inactive_opacity' payload/home/.local/bin/backblur &&
-   grep -Fq 'decoration:fullscreen_opacity' payload/home/.local/bin/backblur &&
+# Regression checks for background-only BackBlur, Waybar, Wofi, neochange, and SDDM paths.
+if grep -Fq 'background_opacity %s' payload/home/.local/bin/backblur &&
+   grep -Fq 'cyberarch-transparency.conf' payload/home/.config/kitty/kitty.conf &&
+   ! grep -Eq 'decoration:(active|inactive|fullscreen)_opacity' payload/home/.local/bin/backblur &&
    grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
