@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cyberarch"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cyberpunk"
 STATE_FILE="$STATE_DIR/rgb-glow.state"
 
 usage() {
     cat <<'EOF'
-Usage: cyberarch-glow [on|off|toggle|low|medium|high|status]
+Usage: cyberpunk-glow [on|off|toggle|low|medium|high|status]
 
 Controls CyberPunk's native Hyprland RGB window shadow and inner glow.
   on       Enable the default medium glow

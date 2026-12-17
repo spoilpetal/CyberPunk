@@ -17,7 +17,7 @@ MOCK
 chmod 755 "$HOME/bin/hyprctl"
 export PATH="$HOME/bin:$PATH"
 
-GLOW="$PROJECT_DIR/payload/home/.local/bin/cyberarch-glow"
+GLOW="$PROJECT_DIR/payload/home/.local/bin/cyberpunk-glow"
 bash -n "$GLOW"
 
 "$GLOW" low >/dev/null

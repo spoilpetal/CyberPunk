@@ -69,7 +69,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl setcursor Cyberpunk-Neon-Multi 24")
     hl.exec_cmd(home .. "/.local/bin/cyberarch-start-dunst")
     -- Restore the user's saved RGB glow preset (default: medium).
-    hl.exec_cmd(home .. "/.local/bin/cyberarch-glow apply-saved")
+    hl.exec_cmd(home .. "/.local/bin/cyberpunk-glow apply-saved")
 end)
 -- end)
 
@@ -317,7 +317,7 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarc
 -- Cyberpunk Waybar show/hide
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-toggle-waybar"))
 -- Toggle the animated RGB window halo.
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-glow toggle"))
+hl.bind("CTRL + SHIFT + G", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-glow toggle"))
 
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more

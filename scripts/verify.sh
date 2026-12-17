@@ -116,7 +116,7 @@ for script in \
     payload/home/.local/bin/cyberarch-start-dunst \
     payload/home/.local/bin/cyberarch-toggle-waybar \
     payload/home/.local/bin/cyberarch-exit-session \
-    payload/home/.local/bin/cyberarch-glow \
+    payload/home/.local/bin/cyberpunk-glow \
     payload/home/.local/share/cyberpunk-theme/hypr/wallpaper-borders.sh; do
     if [[ -x "$script" ]]; then
         pass "Payload executable: $script"
@@ -212,7 +212,7 @@ fi
 if grep -Fq 'glow = {' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'leaf = "shadowangle"' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'leaf = "glowangle"' payload/home/.config/hypr/hyprland.lua &&
-   grep -Fq 'cyberarch-glow toggle' payload/home/.config/hypr/hyprland.lua; then
+   grep -Fq 'cyberpunk-glow toggle' payload/home/.config/hypr/hyprland.lua; then
     pass 'Hyprland RGB shadow/glow gradients, angle animations, and toggle binding'
 else
     bad 'Hyprland RGB shadow/glow configuration'

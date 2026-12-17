@@ -408,26 +408,26 @@ loop is required.
 The glow controls are available after installing the updated payload:
 
 ```bash
-cyberarch-glow status
-cyberarch-glow low
-cyberarch-glow medium
-cyberarch-glow high
-cyberarch-glow off
-cyberarch-glow on
-cyberarch-glow toggle
+cyberpunk-glow status
+cyberpunk-glow low
+cyberpunk-glow medium
+cyberpunk-glow high
+cyberpunk-glow off
+cyberpunk-glow on
+cyberpunk-glow toggle
 ```
 
 - `low`, `medium`, and `high` adjust the halo range and colour opacity.
 - `off` disables the RGB glow and restores the normal dark window shadow.
 - `on` restores the medium preset.
-- `SUPER+SHIFT+G` toggles the effect.
-- The selected preset is saved under `~/.local/state/cyberarch/` and restored
+- `CTRL+SHIFT+G` toggles the effect.
+- The selected preset is saved under `~/.local/state/cyberpunk/` and restored
   when Hyprland starts.
 
 The animated gradient uses Hyprland's angle-loop animations. As with the
 existing animated border angle, looped angle animations continuously request
 frames and can increase GPU/CPU use and battery consumption. Use
-`cyberarch-glow off` on low-power hardware when the extra rendering cost is
+`cyberpunk-glow off` on low-power hardware when the extra rendering cost is
 not worthwhile. The native Hyprland glow is an inner-window effect; the
 matching gradient shadow provides the visible halo outside the window.
 
