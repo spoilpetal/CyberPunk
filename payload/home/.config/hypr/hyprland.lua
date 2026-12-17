@@ -141,12 +141,9 @@ hl.config({
         -- The three gradient stops match the active border palette.
         shadow = {
             enabled      = true,
-            range        = 28,
-            render_power = 2,
-            color = {
-                colors = {"rgba(FF003C88)", "rgba(FCEE0A88)", "rgba(00E5FF88)"},
-                angle = 45,
-            },
+            range        = 5,
+            render_power = 1,
+            color        = 0xee1a1a1a,
         },
 
         glow = {
@@ -161,9 +158,9 @@ hl.config({
 
         blur = {
             enabled   = true,
-            size      = 6,
-            passes         = 2,
-            vibrancy       = 0.1696,
+            size      = 1,
+            passes    = 3,
+            vibrancy  = 0.1696,
         },
     },
 
