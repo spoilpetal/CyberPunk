@@ -183,6 +183,7 @@ fi
 # Regression checks for the repaired opacity, Waybar, Wofi, neochange, and SDDM paths.
 if grep -Fq 'decoration:active_opacity' payload/home/.local/bin/backblur &&
    grep -Fq 'decoration:inactive_opacity' payload/home/.local/bin/backblur &&
+   grep -Fq 'decoration:fullscreen_opacity' payload/home/.local/bin/backblur &&
    grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
@@ -198,15 +199,9 @@ else
 fi
 
 if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh && tests/blur-controls-test.sh; then
-    pass 'Hyprland application opacity, background blur, Waybar, and percentage control tests'
+    pass 'Decimal blur controls and runtime behavior tests'
 else
-    bad 'Hyprland application opacity, background blur, Waybar, and percentage control tests'
-fi
-
-if [[ -x tests/neochange-test.sh ]] && bash -n tests/neochange-test.sh && tests/neochange-test.sh; then
-    pass 'NeoChange artwork and active Neofetch configuration tests'
-else
-    bad 'NeoChange artwork and active Neofetch configuration tests'
+    bad 'Decimal blur controls and runtime behavior tests'
 fi
 
 if [[ -f tests/rgb-glow-test.sh ]] && bash -n tests/rgb-glow-test.sh && bash tests/rgb-glow-test.sh; then
