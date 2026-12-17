@@ -199,9 +199,15 @@ else
 fi
 
 if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh && tests/blur-controls-test.sh; then
-    pass 'Decimal blur controls and runtime behavior tests'
+    pass 'Hyprland application opacity, background blur, Waybar, and percentage control tests'
 else
-    bad 'Decimal blur controls and runtime behavior tests'
+    bad 'Hyprland application opacity, background blur, Waybar, and percentage control tests'
+fi
+
+if [[ -x tests/neochange-test.sh ]] && bash -n tests/neochange-test.sh && tests/neochange-test.sh; then
+    pass 'NeoChange artwork and active Neofetch configuration tests'
+else
+    bad 'NeoChange artwork and active Neofetch configuration tests'
 fi
 
 if [[ -f tests/rgb-glow-test.sh ]] && bash -n tests/rgb-glow-test.sh && bash tests/rgb-glow-test.sh; then

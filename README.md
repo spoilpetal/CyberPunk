@@ -72,7 +72,7 @@ Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/Cy
 - GTK themes, icons, and cursor themes.
 - Wallpaper configuration.
 - Dynamic wallpaper and Waybar color customization through `changewall`.
-- Terminal logo customization through `neochange`.
+- Neofetch artwork customization through `neochange`.
 - XDG desktop portal configuration.
 - SDDM login screen theme deployment and explicit active-theme selection.
 - Package installation through Pacman.
@@ -379,28 +379,14 @@ uniblur 81%
 uniblur 80.9%
 ```
 
-- `backblur` sets Hyprland's global `decoration.active_opacity`, `decoration.inactive_opacity`, and `decoration.fullscreen_opacity` for application windows, then ensures Hyprland background blur is enabled and ignores window opacity when rendering the blur. It applies to supported Hyprland-managed windows, not just Kitty.
+- `backblur` changes **Kitty's background opacity only** through Kitty's native `background_opacity` setting. It does not change Hyprland active/inactive window opacity, so terminal text and foreground controls remain opaque.
 - `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule. It is not limited to the panel background.
-- `uniblur` applies the same percentage to Hyprland application windows and the whole Waybar window.
+- `uniblur` combines Kitty background transparency with whole-Waybar opacity. It does not fade application-window foregrounds.
 
-BackBlur writes active, inactive, and fullscreen opacity values directly into
-`~/.config/hypr/hyprland.lua` and applies them immediately with `hyprctl`.
-The settings persist across login. `backblur off` restores fully opaque
-application windows (100%). Hyprland's existing blur size and passes are kept;
-blur is explicitly configured to ignore window opacity so the background
-remains blurred through translucent windows.
-
-The percentage is the window opacity (for example, `80.9%` means 80.9%
-opaque / 19.1% transparent). Window-specific opacity rules can further
-multiply or override the global opacity.
-
-Hyprland's compositor blur remains controlled by the existing Hyprland
-configuration. The Kitty background must contain transparent pixels for the
-compositor to blur content behind it. Other applications need their own
-background-transparency support; this release implements and verifies the
-Kitty adapter only. GTK and Qt applications that do not expose suitable
-transparent surfaces cannot be made background-transparent universally by a
-single compositor opacity setting.
+The Kitty transparency setting is written to
+`~/.config/kitty/cyberarch-transparency.conf`. Open a new Kitty window or
+reload Kitty's configuration with `Ctrl+Shift+F5` after changing it.
+`backblur off` restores an opaque Kitty background.
 
 ### Animated RGB window glow
 
