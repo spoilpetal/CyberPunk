@@ -37,8 +37,10 @@ echo 'PASS: decimal percentage parsing and range validation'
 grep -Fq 'active_opacity   = 0.8090,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: persistent active opacity'; exit 1; }
 grep -Fq 'inactive_opacity   = 0.8090,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: persistent inactive opacity'; exit 1; }
 grep -Fq 'fullscreen_opacity = 0.8090,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: persistent fullscreen opacity'; exit 1; }
+grep -Fq 'fullscreen_opacity = 0.8090,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: persistent fullscreen opacity'; exit 1; }
 grep -Fq 'hyprctl keyword decoration:active_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: runtime active opacity'; exit 1; }
 grep -Fq 'hyprctl keyword decoration:inactive_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: runtime inactive opacity'; exit 1; }
+grep -Fq 'hyprctl keyword decoration:fullscreen_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: runtime fullscreen opacity'; exit 1; }
 grep -Fq 'hyprctl keyword decoration:fullscreen_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: runtime fullscreen opacity'; exit 1; }
 grep -Fq 'hyprctl keyword decoration:blur:enabled true' "$MOCK_LOG" || { echo 'FAIL: runtime blur'; exit 1; }
 grep -Fq 'hyprctl keyword decoration:blur:ignore_opacity true' "$MOCK_LOG" || { echo 'FAIL: ignore opacity'; exit 1; }
@@ -47,6 +49,7 @@ echo 'PASS: BackBlur updates Hyprland opacity and blur persistently'
 "$TEST_HOME/.local/bin/backblur" off >/dev/null
 grep -Fq 'active_opacity   = 1.0000,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: active reset'; exit 1; }
 grep -Fq 'inactive_opacity   = 1.0000,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: inactive reset'; exit 1; }
+grep -Fq 'fullscreen_opacity = 1.0000,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: fullscreen reset'; exit 1; }
 grep -Fq 'fullscreen_opacity = 1.0000,' "$TEST_HOME/.config/hypr/hyprland.lua" || { echo 'FAIL: fullscreen reset'; exit 1; }
 echo 'PASS: backblur off restores opaque windows'
 "$TEST_HOME/.local/bin/wayblur" '80.9%' >/dev/null

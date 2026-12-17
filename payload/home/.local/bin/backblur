@@ -3,7 +3,7 @@ set -Eeuo pipefail
 source "$HOME/.local/bin/cyberarch-blur-common"
 usage() {
     printf 'Usage: backblur <0-100%%|off>\n'
-    printf 'Set active and inactive opacity for all Hyprland application windows and enable background blur.\n'
+    printf 'Set active, inactive, and fullscreen opacity for all Hyprland application windows and enable background blur.\n'
 }
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then usage; exit 0; fi
 [[ $# -eq 1 ]] || { usage >&2; exit 2; }
@@ -17,10 +17,11 @@ trap cleanup EXIT
 if ! awk -v opacity="$opacity" '
     /^[[:space:]]*active_opacity[[:space:]]*=/ { sub(/=.*/, "= " opacity ","); active++ }
     /^[[:space:]]*inactive_opacity[[:space:]]*=/ { sub(/=.*/, "= " opacity ","); inactive++ }
+    /^[[:space:]]*fullscreen_opacity[[:space:]]*=/ { sub(/=.*/, "= " opacity ","); fullscreen++ }
     { print }
     END {
-        if (active != 1 || inactive != 1) {
-            printf "Expected one active_opacity and inactive_opacity setting; found %d and %d.\n", active, inactive > "/dev/stderr"
+        if (active != 1 || inactive != 1 || fullscreen != 1) {
+            printf "Expected one active_opacity, inactive_opacity, and fullscreen_opacity setting; found %d, %d, and %d.\n", active, inactive, fullscreen > "/dev/stderr"
             exit 42
         }
     }
@@ -38,6 +39,6 @@ hyprctl keyword decoration:blur:ignore_opacity true >/dev/null
 if [[ "$1" == "off" ]]; then
     printf 'BackBlur disabled: all Hyprland windows are opaque (100%%). Background blur remains enabled for other transparent surfaces.\n'
 else
-    printf 'BackBlur applied: active and inactive Hyprland windows are %s%% opaque, with background blur enabled.\n' "$(awk -v n="$opacity" 'BEGIN { printf "%.2f", n*100 }')"
+    printf 'BackBlur applied: active, inactive, and fullscreen Hyprland windows are %s%% opaque, with background blur enabled.\n' "$(awk -v n="$opacity" 'BEGIN { printf "%.2f", n*100 }')"
 fi
 printf 'Persistent settings updated: %s\n' "$config"
