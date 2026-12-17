@@ -68,6 +68,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(home .. "/.local/bin/cyberarch-random-wallpaper")
     hl.exec_cmd("hyprctl setcursor Cyberpunk-Neon-Multi 24")
     hl.exec_cmd(home .. "/.local/bin/cyberarch-start-dunst")
+    -- Restore the user's saved RGB glow preset (default: medium).
+    hl.exec_cmd(home .. "/.local/bin/cyberarch-glow apply-saved")
 end)
 -- end)
 
@@ -135,11 +137,26 @@ hl.config({
         active_opacity   = 0.90,
         inactive_opacity = 0.86,
 
+        -- Animated RGB halo outside the window plus a matching inner glow.
+        -- The three gradient stops match the active border palette.
         shadow = {
             enabled      = true,
-            range        = 5,
-            render_power = 1,
-            color        = 0xee1a1a1a,
+            range        = 28,
+            render_power = 2,
+            color = {
+                colors = {"rgba(FF003C88)", "rgba(FCEE0A88)", "rgba(00E5FF88)"},
+                angle = 45,
+            },
+        },
+
+        glow = {
+            enabled      = true,
+            range        = 18,
+            render_power = 2,
+            color = {
+                colors = {"rgba(FF003C88)", "rgba(FCEE0A88)", "rgba(00E5FF88)"},
+                angle = 45,
+            },
         },
 
         blur = {
@@ -168,6 +185,9 @@ hl.curve("easy",           { type = "spring", mass = 1, stiffness = 238.1191, da
 hl.animation({ leaf = "global",        enabled = true,  speed = 10,   bezier = "default" })
 hl.animation({ leaf = "border",        enabled = true,  speed = 5.39, bezier = "easeOutQuint" })
 hl.animation({ leaf = "borderangle",   enabled = true,  speed = 60, bezier = "linear", style = "loop" })
+-- Keep the shadow and inner-glow gradients rotating with the RGB border.
+hl.animation({ leaf = "shadowangle",   enabled = true,  speed = 60, bezier = "linear", style = "loop" })
+hl.animation({ leaf = "glowangle",     enabled = true,  speed = 60, bezier = "linear", style = "loop" })
 hl.animation({ leaf = "windows",       enabled = true,  speed = 4.79, spring = "easy" })
 hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 4.1,  spring = "easy",         style = "popin 87%" })
 hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 1.49, bezier = "linear",       style = "popin 87%" })
