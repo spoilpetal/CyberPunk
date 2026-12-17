@@ -26,6 +26,8 @@ source "$HOME/.local/bin/cyberarch-blur-common"
 [[ "$(parse_percent 80.9%)" == 0.8090 ]] || exit 1
 if parse_percent 100.1% >/dev/null 2>&1; then echo 'FAIL: range'; exit 1; fi
 "$HOME/.local/bin/backblur" 80.9% >/dev/null
+grep -Fq 'getoption decoration:active_opacity' "$MOCK_LOG"
+grep -Fq 'getoption decoration:inactive_opacity' "$MOCK_LOG"
 grep -Fq 'active_opacity = 0.8090, inactive_opacity = 0.8600' "$MOCK_LOG"
 grep -Fxq active=0.8090 "$HOME/.local/state/cyberpunk/backblur.state"
 grep -Fxq inactive=0.8600 "$HOME/.local/state/cyberpunk/backblur.state"
