@@ -13,11 +13,11 @@ export PATH="$MOCK_BIN:$PATH"
 
 for name in hyprctl pkill sleep waybar; do
     case "$name" in
-        hyprctl) body='printf "hyprctl %s\\n" "$*" >> "$MOCK_LOG"' ;;
-        waybar) body='printf "waybar %s\\n" "$*" >> "$MOCK_LOG"' ;;
+        hyprctl) body='printf "hyprctl %s\n" "$*" >> "$MOCK_LOG"' ;;
+        waybar) body='printf "waybar %s\n" "$*" >> "$MOCK_LOG"' ;;
         *) body='exit 0' ;;
     esac
-    printf '#!/usr/bin/env bash\\n%s\\n' "$body" > "$MOCK_BIN/$name"
+    printf '#!/usr/bin/env bash\n%s\n' "$body" > "$MOCK_BIN/$name"
     chmod 755 "$MOCK_BIN/$name"
 done
 
