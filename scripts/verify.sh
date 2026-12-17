@@ -162,13 +162,15 @@ else
     bad 'Recovery-state conflict behavior tests'
 fi
 
-if grep -Fxq 'qt6-base' packages/official.txt && grep -Fxq 'qt6-declarative' packages/official.txt &&
+if grep -Fxq 'qt5-base' packages/official.txt && grep -Fxq 'qt5-declarative' packages/official.txt &&
+   grep -Fxq 'qt5-base' packages/required.txt && grep -Fxq 'qt5-declarative' packages/required.txt &&
+   grep -Fxq 'qt6-base' packages/official.txt && grep -Fxq 'qt6-declarative' packages/official.txt &&
    grep -Fxq 'qt6-base' packages/required.txt && grep -Fxq 'qt6-declarative' packages/required.txt &&
    grep -Fq 'import QtQuick 2.0' payload/usr/share/sddm/themes/night-city-blackwall/Main.qml &&
    grep -Fq 'import SddmComponents 2.0' payload/usr/share/sddm/themes/night-city-blackwall/Main.qml; then
-    pass 'SDDM Qt6 base and QML runtime are explicit installation requirements'
+    pass 'SDDM Qt5 and Qt6 runtime packages are explicit installation requirements'
 else
-    bad 'SDDM Qt6 package requirements or theme imports'
+    bad 'SDDM Qt5/Qt6 package requirements or theme imports'
 fi
 
 if [[ -x tests/bashrc-integration-test.sh ]] && bash -n tests/bashrc-integration-test.sh && tests/bashrc-integration-test.sh; then
