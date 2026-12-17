@@ -15,11 +15,11 @@ load_values() {
     # Outside Hyprland, status falls back to the shipped defaults.
     [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || return 0
     local output raw
-    output="$(hyprctl getoption decoration:active_opacity 2>&1)" || { printf 'Cannot read active opacity from Hyprland: %s\\n' "$output" >&2; return 1; }
+    output="$(hyprctl getoption decoration.active_opacity 2>&1)" || { printf 'Cannot read active opacity from Hyprland: %s\\n' "$output" >&2; return 1; }
     raw="$(awk -F': ' '$1 == "float" { print $2; exit }' <<< "$output")"
     [[ "$raw" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo 'Could not parse active opacity from Hyprland.' >&2; return 1; }
     ACTIVE="$(awk -v n="$raw" 'BEGIN { if (n < 0 || n > 1) exit 1; printf "%.4f", n }')" || return 1
-    output="$(hyprctl getoption decoration:inactive_opacity 2>&1)" || { printf 'Cannot read inactive opacity from Hyprland: %s\\n' "$output" >&2; return 1; }
+    output="$(hyprctl getoption decoration.inactive_opacity 2>&1)" || { printf 'Cannot read inactive opacity from Hyprland: %s\\n' "$output" >&2; return 1; }
     raw="$(awk -F': ' '$1 == "float" { print $2; exit }' <<< "$output")"
     [[ "$raw" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo 'Could not parse inactive opacity from Hyprland.' >&2; return 1; }
     INACTIVE="$(awk -v n="$raw" 'BEGIN { if (n < 0 || n > 1) exit 1; printf "%.4f", n }')" || return 1
