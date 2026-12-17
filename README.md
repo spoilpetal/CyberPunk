@@ -363,14 +363,13 @@ The wallpaper and theme colors are updated together to maintain a consistent des
 
 ### Blur and transparency controls
 
-The three commands accept a percentage from `0%` to `100%`, including decimals
-such as `80.9%`. They require an active Hyprland session. The installer also adds
-`~/.local/bin` to Bash's PATH; open a new terminal or run `source ~/.bashrc` after
-updating an existing installation before using these commands.
+The three commands accept a percentage from `0%` to `100%`, including
+decimals such as `80.9%`. They require an active Hyprland session.
 
 ```bash
 backblur 81%
 backblur 80.9%
+backblur off
 
 wayblur 81%
 wayblur 80.9%
@@ -379,14 +378,22 @@ uniblur 81%
 uniblur 80.9%
 ```
 
-- `backblur` changes **Kitty's background opacity only** through Kitty's native `background_opacity` setting. It does not change Hyprland active/inactive window opacity, so terminal text and foreground controls remain opaque.
-- `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule. It is not limited to the panel background.
-- `uniblur` combines Kitty background transparency with whole-Waybar opacity. It does not fade application-window foregrounds.
+- `backblur` sets Hyprland's global active, inactive, and fullscreen window opacity, then ensures background blur is enabled and ignores window opacity when rendering the blur. It applies to Hyprland-managed application windows, not just Kitty.
+- `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule.
+- `uniblur` applies the same percentage to Hyprland application windows and the whole Waybar window.
 
-The Kitty transparency setting is written to
-`~/.config/kitty/cyberarch-transparency.conf`. Open a new Kitty window or
-reload Kitty's configuration with `Ctrl+Shift+F5` after changing it.
-`backblur off` restores an opaque Kitty background.
+BackBlur writes `decoration.active_opacity`,
+`decoration.inactive_opacity`, and `decoration.fullscreen_opacity`
+directly into `~/.config/hypr/hyprland.lua`, then applies them immediately
+with `hyprctl`. The settings persist across login. `backblur off` restores
+fully opaque application windows (100%). Existing Hyprland blur size and
+passes are preserved; `decoration.blur.ignore_opacity` is explicitly enabled
+so the background remains blurred through translucent windows.
+
+The percentage is the window opacity: `80.9%` means 80.9% opaque and 19.1%
+transparent. Hyprland window rules can further multiply or override the global
+opacity. The Kitty-only `background_opacity` configuration is no longer used
+by BackBlur.
 
 ### Animated RGB window glow
 
