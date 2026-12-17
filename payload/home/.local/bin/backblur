@@ -12,6 +12,8 @@ load_values() {
   ACTIVE=0.9000; INACTIVE=0.8600
   if [[ ! -e "$STATE_FILE" ]]; then
     # Preserve the user's actual loaded Lua config values on first use.
+    # Outside Hyprland, status falls back to the shipped defaults.
+    [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || return 0
     local output raw
     output="$(hyprctl getoption decoration:active_opacity 2>&1)" || { printf 'Cannot read active opacity from Hyprland: %s\\n' "$output" >&2; return 1; }
     raw="$(awk -F': ' '$1 == "float" { print $2; exit }' <<< "$output")"
