@@ -181,11 +181,12 @@ else
 fi
 
 # Regression checks for full-range Hyprland BackBlur, Waybar, Wofi, neochange, and SDDM paths.
-if grep -Fq 'decoration:active_opacity' payload/home/.local/bin/backblur &&
-   grep -Fq 'decoration:inactive_opacity' payload/home/.local/bin/backblur &&
-   grep -Fq 'parse_percent "$1"' payload/home/.local/bin/backblur &&
-   grep -Fq 'opacity="1.0000"' payload/home/.local/bin/backblur &&
-   ! grep -Fq 'background_opacity' payload/home/.local/bin/backblur &&
+if grep -Fq 'hyprctl eval' payload/home/.local/bin/backblur &&
+   grep -Fq 'parse_percent "$2"' payload/home/.local/bin/backblur &&
+   grep -Fq 'active_opacity = $active' payload/home/.local/bin/backblur &&
+   grep -Fq 'inactive_opacity = $inactive' payload/home/.local/bin/backblur &&
+   grep -Fq 'backblur.lua' payload/home/.config/hypr/hyprland.lua &&
+   ! grep -Fq 'hyprctl keyword decoration:active_opacity' payload/home/.local/bin/backblur &&
    grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
