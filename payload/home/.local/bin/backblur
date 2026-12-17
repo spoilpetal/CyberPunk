@@ -1,31 +1,65 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
 source "$HOME/.local/bin/cyberarch-blur-common"
-
+STATE_DIR="$HOME/.local/state/cyberpunk"
+STATE_FILE="$STATE_DIR/backblur.state"
+CONFIG_DIR="$HOME/.config/hypr"
+LUA_FILE="$CONFIG_DIR/backblur.lua"
 usage() {
-    printf 'Usage: backblur <0-100%%|off>\n'
-    printf 'Set focused and unfocused Hyprland window opacity across the full 0.0-1.0 range.\n'
+  printf '%s\n' 'Usage: backblur <0-100%> | -active <0-100%> | -inactive <0-100%> | status | off' 'Percentages map directly to Hyprland opacity (60%% = 0.60).' 'Hyprland applies opacity to the entire window, not only its background.'
 }
-
-if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-    usage
-    exit 0
+load_values() {
+  ACTIVE=0.9000; INACTIVE=0.8600
+  [[ -e "$STATE_FILE" ]] || return 0
+  [[ -f "$STATE_FILE" && ! -L "$STATE_FILE" ]] || { echo "Unsafe BackBlur state file." >&2; return 1; }
+  local key value
+  while IFS='=' read -r key value; do
+    case "$key" in
+      active) [[ "$value" =~ ^(0\.[0-9]{4}|1\.0000)$ ]] || return 1; ACTIVE="$value" ;;
+      inactive) [[ "$value" =~ ^(0\.[0-9]{4}|1\.0000)$ ]] || return 1; INACTIVE="$value" ;;
+      ''|'#'*) ;;
+      *) echo "Invalid BackBlur state entry: $key" >&2; return 1 ;;
+    esac
+  done < "$STATE_FILE"
+}
+save_values() {
+  local active="$1" inactive="$2" st lt
+  mkdir -p "$STATE_DIR" "$CONFIG_DIR"
+  st="$(mktemp "$STATE_DIR/.backblur.state.XXXXXX")"
+  lt="$(mktemp "$CONFIG_DIR/.backblur.lua.XXXXXX")"
+  printf 'active=%s\ninactive=%s\n' "$active" "$inactive" > "$st"
+  chmod 600 "$st"
+  cat > "$lt" <<LUA
+-- Managed by CyberPunk BackBlur. Change values with the backblur command.
+hl.config({ decoration = { active_opacity = $active, inactive_opacity = $inactive } })
+LUA
+  chmod 600 "$lt"
+  mv -f "$st" "$STATE_FILE"
+  mv -f "$lt" "$LUA_FILE"
+}
+if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then usage; exit 0; fi
+if [[ "${1:-}" == status ]]; then
+  [[ $# -eq 1 ]] || { usage >&2; exit 2; }
+  load_values
+  printf 'Saved whole-window opacity: active=%s inactive=%s\nLua: %s\n' "$ACTIVE" "$INACTIVE" "$LUA_FILE"
+  exit 0
 fi
-[[ $# -eq 1 ]] || { usage >&2; exit 2; }
-
 need_hypr
-
-if [[ "$1" == "off" ]]; then
-    opacity="1.0000"
-else
-    opacity="$(parse_percent "$1")"
+load_values
+case "${1:-}" in
+  off) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; ACTIVE=1.0000; INACTIVE=1.0000 ;;
+  -active|--active) [[ $# -eq 2 ]] || { usage >&2; exit 2; }; ACTIVE="$(parse_percent "$2")" ;;
+  -inactive|--inactive) [[ $# -eq 2 ]] || { usage >&2; exit 2; }; INACTIVE="$(parse_percent "$2")" ;;
+  *) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; ACTIVE="$(parse_percent "$1")" ;;
+esac
+expr="hl.config({ decoration = { active_opacity = $ACTIVE, inactive_opacity = $INACTIVE } })"
+if ! response="$(hyprctl eval "$expr" 2>&1)" || [[ "$response" != ok ]]; then
+  printf 'BackBlur: Hyprland rejected the update.\n%s\n' "$response" >&2
+  exit 1
 fi
-
-# Hyprland documents both opacity settings as floats in the 0.0-1.0 range.
-# Map the user's percentage directly onto that complete supported range.
-hyprctl keyword decoration:active_opacity "$opacity" >/dev/null
-hyprctl keyword decoration:inactive_opacity "$opacity" >/dev/null
-
-printf 'BackBlur set focused and unfocused window opacity to %s (%s%%).\n' "$opacity" "$(awk -v n="$opacity" 'BEGIN { printf "%.2f", n*100 }')"
-printf 'The configured Hyprland background blur remains enabled. Use backblur off to restore full opacity.\n'
+if ! save_values "$ACTIVE" "$INACTIVE"; then
+  echo 'BackBlur applied at runtime, but persistent settings could not be saved.' >&2
+  exit 1
+fi
+printf 'BackBlur updated: active=%s inactive=%s\nSaved: %s\n' "$ACTIVE" "$INACTIVE" "$LUA_FILE"
+echo 'Note: this is whole-window opacity; foreground content is affected too.'
