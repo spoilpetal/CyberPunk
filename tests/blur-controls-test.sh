@@ -8,6 +8,14 @@ cat > "$T/bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
 printf 'hyprctl %s\n' "$*" >> "$MOCK_LOG"
 [[ "${MOCK_HYPRCTL_FAIL:-0}" != 1 ]] || { echo 'mock failure' >&2; exit 1; }
+if [[ "${1:-}" == getoption ]]; then
+  case "${2:-}" in
+    decoration:active_opacity) echo 'float: 0.700000' ;;
+    decoration:inactive_opacity) echo 'float: 0.860000' ;;
+    *) exit 2 ;;
+  esac
+  exit 0
+fi
 [[ "${1:-}" != eval ]] || echo ok
 MOCK
 for name in pkill sleep waybar; do printf '#!/usr/bin/env bash\nexit 0\n' > "$T/bin/$name"; done
