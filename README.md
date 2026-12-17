@@ -378,23 +378,22 @@ uniblur 81%
 uniblur 80.9%
 ```
 
-- `backblur` sets Hyprland's global active, inactive, and fullscreen window opacity, then ensures background blur is enabled and ignores window opacity when rendering the blur. It applies to Hyprland-managed application windows, not just Kitty.
+- `backblur` changes Kitty's native background opacity only. Kitty's text and foreground controls remain opaque; Hyprland's active, inactive, and fullscreen window opacity are not changed.
 - `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule.
-- `uniblur` applies the same percentage to Hyprland application windows and the whole Waybar window.
+- `uniblur` combines Kitty background transparency with whole-Waybar opacity; it does not fade application foregrounds.
 
-BackBlur writes `decoration.active_opacity`,
-`decoration.inactive_opacity`, and `decoration.fullscreen_opacity`
-directly into `~/.config/hypr/hyprland.lua`, then applies them immediately
-with `hyprctl`. The settings persist across login. `backblur off` restores
-fully opaque application windows (100%). Existing Hyprland blur size and
-passes are preserved; `decoration.blur.ignore_opacity` is explicitly enabled
-so the background remains blurred through translucent windows.
+The Kitty transparency setting is written to
+`~/.config/kitty/cyberarch-transparency.conf`. Open a new Kitty window or
+reload Kitty's configuration with `Ctrl+Shift+F5` after changing it.
+`backblur off` restores an opaque Kitty background.
 
-The percentage is the window opacity: `80.9%` means 80.9% opaque and 19.1%
-transparent. Hyprland window rules can further multiply or override the global
-opacity. The Kitty-only `background_opacity` configuration is no longer used
-by BackBlur.
-
+Hyprland's compositor blur remains controlled by the existing Hyprland
+configuration. The Kitty background must contain transparent pixels for the
+compositor to blur content behind it. Other applications need their own
+background-transparency support; a global compositor opacity setting cannot
+make every application's background transparent without also fading its
+foreground.
+ 
 ### Animated RGB window glow
 
 Hyprland's native gradient shadow and glow renderers extend the existing
