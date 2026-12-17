@@ -396,6 +396,41 @@ Kitty adapter only. GTK and Qt applications that do not expose suitable
 transparent surfaces cannot be made background-transparent universally by a
 single compositor opacity setting.
 
+### Animated RGB window glow
+
+Hyprland's native gradient shadow and glow renderers extend the existing
+red/yellow/cyan active-border palette into a soft outer halo and a matching
+inner window glow. The shadow and glow gradients use the native
+`shadowangle` and `glowangle` animations, synchronized with the existing
+`borderangle` animation. No external compositor plugin or background polling
+loop is required.
+
+The glow controls are available after installing the updated payload:
+
+```bash
+cyberarch-glow status
+cyberarch-glow low
+cyberarch-glow medium
+cyberarch-glow high
+cyberarch-glow off
+cyberarch-glow on
+cyberarch-glow toggle
+```
+
+- `low`, `medium`, and `high` adjust the halo range and colour opacity.
+- `off` disables the RGB glow and restores the normal dark window shadow.
+- `on` restores the medium preset.
+- `SUPER+SHIFT+G` toggles the effect.
+- The selected preset is saved under `~/.local/state/cyberarch/` and restored
+  when Hyprland starts.
+
+The animated gradient uses Hyprland's angle-loop animations. As with the
+existing animated border angle, looped angle animations continuously request
+frames and can increase GPU/CPU use and battery consumption. Use
+`cyberarch-glow off` on low-power hardware when the extra rendering cost is
+not worthwhile. The native Hyprland glow is an inner-window effect; the
+matching gradient shadow provides the visible halo outside the window.
+
 ## Cyber Project Collection (Don't get idea about `CS`)
 
 CyberPunk is part of a collection of independent Cyber projects.
