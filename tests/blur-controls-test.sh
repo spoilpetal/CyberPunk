@@ -58,6 +58,10 @@ grep -Fq 'layerrule blur on, match:namespace waybar' "$MOCK_LOG" || { echo 'FAIL
 echo 'PASS: whole-Waybar opacity and Hyprland layer blur'
 
 "$TEST_HOME/.local/bin/uniblur" '80.9%' >/dev/null
-grep -Fq 'decoration:blur:size 16' "$MOCK_LOG" || { echo 'FAIL: unified blur size'; exit 1; }
+grep -Fq 'background_opacity 0.8090' "$TEST_HOME/.config/kitty/cyberarch-transparency.conf" || { echo 'FAIL: unified Kitty background opacity'; exit 1; }
 grep -Fq 'opacity: 0.8090' "$TEST_HOME/.config/waybar/blur-opacity.css" || { echo 'FAIL: unified Waybar opacity'; exit 1; }
-echo 'PASS: unified blur applies both supported controls'
+if grep -Eq 'active_opacity|inactive_opacity' "$MOCK_LOG"; then
+    echo 'FAIL: uniblur must not change whole-window opacity'
+    exit 1
+fi
+echo 'PASS: uniblur applies Kitty background and Waybar opacity without fading app foregrounds'
