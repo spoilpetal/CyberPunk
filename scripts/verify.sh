@@ -116,6 +116,7 @@ for script in \
     payload/home/.local/bin/cyberarch-start-dunst \
     payload/home/.local/bin/cyberarch-toggle-waybar \
     payload/home/.local/bin/cyberarch-exit-session \
+    payload/home/.local/bin/cyberarch-glow \
     payload/home/.local/share/cyberpunk-theme/hypr/wallpaper-borders.sh; do
     if [[ -x "$script" ]]; then
         pass "Payload executable: $script"
@@ -200,6 +201,21 @@ if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh &
     pass 'Decimal blur controls and runtime behavior tests'
 else
     bad 'Decimal blur controls and runtime behavior tests'
+fi
+
+if [[ -f tests/rgb-glow-test.sh ]] && bash -n tests/rgb-glow-test.sh && bash tests/rgb-glow-test.sh; then
+    pass 'Animated RGB window glow control tests'
+else
+    bad 'Animated RGB window glow control tests'
+fi
+
+if grep -Fq 'decoration.glow' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'leaf = "shadowangle"' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'leaf = "glowangle"' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'cyberarch-glow toggle' payload/home/.config/hypr/hyprland.lua; then
+    pass 'Hyprland RGB shadow/glow gradients, angle animations, and toggle binding'
+else
+    bad 'Hyprland RGB shadow/glow configuration'
 fi
 
 if [[ -x tests/sddm-choice-test.sh ]] && bash -n tests/sddm-choice-test.sh && tests/sddm-choice-test.sh; then
