@@ -136,18 +136,14 @@ hl.config({
         -- Change transparency of focused and unfocused windows
         active_opacity     = 0.90,
         inactive_opacity   = 0.86,
-        fullscreen_opacity = 1.00,
 
         -- Animated RGB halo outside the window plus a matching inner glow.
         -- The three gradient stops match the active border palette.
         shadow = {
             enabled      = true,
-            range        = 28,
-            render_power = 2,
-            color = {
-                colors = {"rgba(FF003C88)", "rgba(FCEE0A88)", "rgba(00E5FF88)"},
-                angle = 45,
-            },
+            range        = 5,
+            render_power = 1,
+            color        = 0xee1a1a1a,
         },
 
         glow = {
@@ -162,10 +158,9 @@ hl.config({
 
         blur = {
             enabled   = true,
-            size      = 6,
-            passes         = 2,
-            ignore_opacity = true,
-            vibrancy       = 0.1696,
+            size      = 1,
+            passes    = 3,
+            vibrancy  = 0.1696,
         },
     },
 

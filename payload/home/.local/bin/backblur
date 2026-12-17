@@ -1,44 +1,31 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+
 source "$HOME/.local/bin/cyberarch-blur-common"
+
 usage() {
     printf 'Usage: backblur <0-100%%|off>\n'
-    printf 'Set active, inactive, and fullscreen opacity for all Hyprland application windows and enable background blur.\n'
+    printf 'Set focused and unfocused Hyprland window opacity across the full 0.0-1.0 range.\n'
 }
-if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then usage; exit 0; fi
-[[ $# -eq 1 ]] || { usage >&2; exit 2; }
-need_hypr
-if [[ "$1" == "off" ]]; then opacity="1.0000"; else opacity="$(parse_percent "$1")"; fi
-config="$HOME/.config/hypr/hyprland.lua"
-[[ -f "$config" && ! -L "$config" ]] || { printf 'ERROR: Hyprland Lua config missing or unsafe: %s\n' "$config" >&2; exit 1; }
-temporary="$(mktemp "${config}.tmp.XXXXXX")"
-cleanup() { rm -f -- "$temporary"; }
-trap cleanup EXIT
-if ! awk -v opacity="$opacity" '
-    /^[[:space:]]*active_opacity[[:space:]]*=/ { sub(/=.*/, "= " opacity ","); active++ }
-    /^[[:space:]]*inactive_opacity[[:space:]]*=/ { sub(/=.*/, "= " opacity ","); inactive++ }
-    /^[[:space:]]*fullscreen_opacity[[:space:]]*=/ { sub(/=.*/, "= " opacity ","); fullscreen++ }
-    { print }
-    END {
-        if (active != 1 || inactive != 1 || fullscreen != 1) {
-            printf "Expected one active_opacity, inactive_opacity, and fullscreen_opacity setting; found %d, %d, and %d.\n", active, inactive, fullscreen > "/dev/stderr"
-            exit 42
-        }
-    }
-' "$config" > "$temporary"; then
-    printf 'ERROR: Could not safely update Hyprland opacity settings; original config unchanged.\n' >&2
-    exit 1
+
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+    usage
+    exit 0
 fi
-chmod --reference="$config" "$temporary"
-mv -f -- "$temporary" "$config"
+[[ $# -eq 1 ]] || { usage >&2; exit 2; }
+
+need_hypr
+
+if [[ "$1" == "off" ]]; then
+    opacity="1.0000"
+else
+    opacity="$(parse_percent "$1")"
+fi
+
+# Hyprland documents both opacity settings as floats in the 0.0-1.0 range.
+# Map the user's percentage directly onto that complete supported range.
 hyprctl keyword decoration:active_opacity "$opacity" >/dev/null
 hyprctl keyword decoration:inactive_opacity "$opacity" >/dev/null
-hyprctl keyword decoration:fullscreen_opacity "$opacity" >/dev/null
-hyprctl keyword decoration:blur:enabled true >/dev/null
-hyprctl keyword decoration:blur:ignore_opacity true >/dev/null
-if [[ "$1" == "off" ]]; then
-    printf 'BackBlur disabled: all Hyprland windows are opaque (100%%). Background blur remains enabled for other transparent surfaces.\n'
-else
-    printf 'BackBlur applied: active, inactive, and fullscreen Hyprland windows are %s%% opaque, with background blur enabled.\n' "$(awk -v n="$opacity" 'BEGIN { printf "%.2f", n*100 }')"
-fi
-printf 'Persistent settings updated: %s\n' "$config"
+
+printf 'BackBlur set focused and unfocused window opacity to %s (%s%%).\n' "$opacity" "$(awk -v n="$opacity" 'BEGIN { printf "%.2f", n*100 }')"
+printf 'The configured Hyprland background blur remains enabled. Use backblur off to restore full opacity.\n'
