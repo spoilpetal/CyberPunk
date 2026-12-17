@@ -3,4 +3,4 @@ set -Eeuo pipefail
 [[ $# -eq 1 ]] || { echo "Usage: uniblur <0-100%>" >&2; exit 2; }
 "$HOME/.local/bin/backblur" "$1"
 "$HOME/.local/bin/wayblur" "$1"
-printf 'Kitty background transparency and whole-Waybar opacity set to %s. Window foreground opacity is unchanged.\n' "$1"
+printf 'Hyprland window opacity and whole-Waybar opacity set to %s.\n' "$1"
