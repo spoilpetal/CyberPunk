@@ -136,7 +136,6 @@ hl.config({
         -- Change transparency of focused and unfocused windows
         active_opacity     = 0.90,
         inactive_opacity   = 0.86,
-        fullscreen_opacity = 1.00,
 
         -- Animated RGB halo outside the window plus a matching inner glow.
         -- The three gradient stops match the active border palette.
@@ -164,7 +163,6 @@ hl.config({
             enabled   = true,
             size      = 6,
             passes         = 2,
-            ignore_opacity = true,
             vibrancy       = 0.1696,
         },
     },
