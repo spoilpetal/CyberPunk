@@ -379,11 +379,11 @@ uniblur 81%
 uniblur 80.9%
 ```
 
-- `backblur` sets Hyprland's global `decoration.active_opacity` and `decoration.inactive_opacity` for application windows, then ensures Hyprland background blur is enabled and ignores window opacity when rendering the blur. It applies to supported Hyprland-managed windows, not just Kitty.
+- `backblur` sets Hyprland's global `decoration.active_opacity`, `decoration.inactive_opacity`, and `decoration.fullscreen_opacity` for application windows, then ensures Hyprland background blur is enabled and ignores window opacity when rendering the blur. It applies to supported Hyprland-managed windows, not just Kitty.
 - `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule. It is not limited to the panel background.
 - `uniblur` applies the same percentage to Hyprland application windows and the whole Waybar window.
 
-BackBlur writes the active and inactive opacity values directly into
+BackBlur writes the active, inactive, and fullscreen opacity values directly into
 `~/.config/hypr/hyprland.lua` and applies them immediately with `hyprctl`.
 The settings persist across login. `backblur off` restores fully opaque
 application windows (100%). Hyprland's existing blur size and passes are kept;

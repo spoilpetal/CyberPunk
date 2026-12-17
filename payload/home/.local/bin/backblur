@@ -32,6 +32,7 @@ chmod --reference="$config" "$temporary"
 mv -f -- "$temporary" "$config"
 hyprctl keyword decoration:active_opacity "$opacity" >/dev/null
 hyprctl keyword decoration:inactive_opacity "$opacity" >/dev/null
+hyprctl keyword decoration:fullscreen_opacity "$opacity" >/dev/null
 hyprctl keyword decoration:blur:enabled true >/dev/null
 hyprctl keyword decoration:blur:ignore_opacity true >/dev/null
 if [[ "$1" == "off" ]]; then
