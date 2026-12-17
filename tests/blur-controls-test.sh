@@ -6,18 +6,18 @@ trap 'rm -rf -- "$TEMP_ROOT"' EXIT
 TEST_HOME="$TEMP_ROOT/home"
 MOCK_BIN="$TEMP_ROOT/bin"
 MOCK_LOG="$TEMP_ROOT/mock.log"
-mkdir -p "$TEST_HOME/.local/bin" "$TEST_HOME/.config/waybar" "$MOCK_BIN"
+mkdir -p "$TEST_HOME/.local/bin" "$TEST_HOME/.config/waybar" "$TEST_HOME/.config/kitty" "$MOCK_BIN"
 export HOME="$TEST_HOME" MOCK_LOG
 export HYPRLAND_INSTANCE_SIGNATURE="cyberarch-test"
 export PATH="$MOCK_BIN:$PATH"
 
 for name in hyprctl pkill sleep waybar; do
     case "$name" in
-        hyprctl) body='printf "hyprctl %s\n" "$*" >> "$MOCK_LOG"' ;;
-        waybar) body='printf "waybar %s\n" "$*" >> "$MOCK_LOG"' ;;
+        hyprctl) body='printf "hyprctl %s\\n" "$*" >> "$MOCK_LOG"' ;;
+        waybar) body='printf "waybar %s\\n" "$*" >> "$MOCK_LOG"' ;;
         *) body='exit 0' ;;
     esac
-    printf '#!/usr/bin/env bash\n%s\n' "$body" > "$MOCK_BIN/$name"
+    printf '#!/usr/bin/env bash\\n%s\\n' "$body" > "$MOCK_BIN/$name"
     chmod 755 "$MOCK_BIN/$name"
 done
 
@@ -27,6 +27,7 @@ done
 for name in config.jsonc style.css wallust-colors.css; do
     install -m 644 "$PROJECT_DIR/payload/home/.config/waybar/$name" "$TEST_HOME/.config/waybar/$name"
 done
+install -m 600 "$PROJECT_DIR/payload/home/.config/kitty/cyberarch-transparency.conf" "$TEST_HOME/.config/kitty/cyberarch-transparency.conf"
 
 source "$TEST_HOME/.local/bin/cyberarch-blur-common"
 [[ "$(parse_percent '80.9%')" == "0.8090" ]] || { echo 'FAIL: decimal percent parse'; exit 1; }
@@ -38,9 +39,17 @@ fi
 echo 'PASS: decimal percentage parsing and range validation'
 
 "$TEST_HOME/.local/bin/backblur" '80.9%' >/dev/null
-grep -Fq 'decoration:active_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: active opacity target'; exit 1; }
-grep -Fq 'decoration:inactive_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: inactive opacity target'; exit 1; }
-echo 'PASS: application opacity targets the decoration category'
+grep -Fq 'background_opacity 0.8090' "$TEST_HOME/.config/kitty/cyberarch-transparency.conf" || { echo 'FAIL: Kitty background opacity'; exit 1; }
+grep -Fq 'foreground content stays opaque' "$TEST_HOME/.config/kitty/cyberarch-transparency.conf" || { echo 'FAIL: foreground-preserving config comment'; exit 1; }
+if grep -Eq 'active_opacity|inactive_opacity' "$MOCK_LOG"; then
+    echo 'FAIL: backblur must not change whole-window opacity'
+    exit 1
+fi
+echo 'PASS: backblur changes Kitty background opacity only'
+
+"$TEST_HOME/.local/bin/backblur" off >/dev/null
+grep -Fq 'background_opacity 1.0000' "$TEST_HOME/.config/kitty/cyberarch-transparency.conf" || { echo 'FAIL: backblur off reset'; exit 1; }
+echo 'PASS: backblur off restores opaque Kitty background'
 
 "$TEST_HOME/.local/bin/wayblur" '80.9%' >/dev/null
 grep -Fq 'window#waybar' "$TEST_HOME/.config/waybar/blur-opacity.css" || { echo 'FAIL: Waybar window opacity CSS'; exit 1; }
@@ -51,4 +60,4 @@ echo 'PASS: whole-Waybar opacity and Hyprland layer blur'
 "$TEST_HOME/.local/bin/uniblur" '80.9%' >/dev/null
 grep -Fq 'decoration:blur:size 16' "$MOCK_LOG" || { echo 'FAIL: unified blur size'; exit 1; }
 grep -Fq 'opacity: 0.8090' "$TEST_HOME/.config/waybar/blur-opacity.css" || { echo 'FAIL: unified Waybar opacity'; exit 1; }
-echo 'PASS: unified blur applies both application and Waybar settings'
+echo 'PASS: unified blur applies both supported controls'
