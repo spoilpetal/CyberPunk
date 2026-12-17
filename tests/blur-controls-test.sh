@@ -1,65 +1,47 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-TEMP_ROOT="$(mktemp -d)"
-trap 'rm -rf -- "$TEMP_ROOT"' EXIT
-TEST_HOME="$TEMP_ROOT/home"
-MOCK_BIN="$TEMP_ROOT/bin"
-MOCK_LOG="$TEMP_ROOT/mock.log"
-mkdir -p "$TEST_HOME/.local/bin" "$TEST_HOME/.config/waybar" "$MOCK_BIN"
-export HOME="$TEST_HOME" MOCK_LOG
-export HYPRLAND_INSTANCE_SIGNATURE="cyberarch-test"
-export PATH="$MOCK_BIN:$PATH"
-
-for name in hyprctl pkill sleep waybar; do
-    case "$name" in
-        hyprctl) body='printf "hyprctl %s\n" "$*" >> "$MOCK_LOG"' ;;
-        waybar) body='printf "waybar %s\n" "$*" >> "$MOCK_LOG"' ;;
-        *) body='exit 0' ;;
-    esac
-    printf '#!/usr/bin/env bash\n%s\n' "$body" > "$MOCK_BIN/$name"
-    chmod 755 "$MOCK_BIN/$name"
-done
-
-for name in cyberarch-blur-common backblur wayblur uniblur; do
-    install -m 755 "$PROJECT_DIR/payload/home/.local/bin/$name" "$TEST_HOME/.local/bin/$name"
-done
-for name in config.jsonc style.css wallust-colors.css; do
-    install -m 644 "$PROJECT_DIR/payload/home/.config/waybar/$name" "$TEST_HOME/.config/waybar/$name"
-done
-
-source "$TEST_HOME/.local/bin/cyberarch-blur-common"
-[[ "$(parse_percent '80.9%')" == "0.8090" ]] || { echo 'FAIL: decimal percent parse'; exit 1; }
-[[ "$(blur_size "$(parse_percent '80.9%')")" == "16" ]] || { echo 'FAIL: blur-size mapping'; exit 1; }
-if parse_percent '100.1%' >/dev/null 2>&1; then
-    echo 'FAIL: out-of-range percentage accepted'
-    exit 1
-fi
-echo 'PASS: decimal percentage parsing and range validation'
-
-"$TEST_HOME/.local/bin/backblur" '80.9%' >/dev/null
-grep -Fq 'hyprctl keyword decoration:active_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: focused window opacity'; exit 1; }
-grep -Fq 'hyprctl keyword decoration:inactive_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: unfocused window opacity'; exit 1; }
-if grep -Fq 'background_opacity' "$TEST_HOME/.local/bin/backblur"; then
-    echo 'FAIL: backblur must not be Kitty-only'
-    exit 1
-fi
-echo 'PASS: backblur maps percentage to focused and unfocused Hyprland opacity'
-
-: > "$MOCK_LOG"
-"$TEST_HOME/.local/bin/backblur" off >/dev/null
-grep -Fq 'hyprctl keyword decoration:active_opacity 1.0000' "$MOCK_LOG" || { echo 'FAIL: focused opacity reset'; exit 1; }
-grep -Fq 'hyprctl keyword decoration:inactive_opacity 1.0000' "$MOCK_LOG" || { echo 'FAIL: unfocused opacity reset'; exit 1; }
-echo 'PASS: backblur off restores full opacity'
-
-"$TEST_HOME/.local/bin/wayblur" '80.9%' >/dev/null
-grep -Fq 'window#waybar' "$TEST_HOME/.config/waybar/blur-opacity.css" || { echo 'FAIL: Waybar window opacity CSS'; exit 1; }
-grep -Fq 'opacity: 0.8090' "$TEST_HOME/.config/waybar/blur-opacity.css" || { echo 'FAIL: whole-Waybar opacity value'; exit 1; }
-grep -Fq 'layerrule blur on, match:namespace waybar' "$MOCK_LOG" || { echo 'FAIL: Waybar layer blur rule'; exit 1; }
-echo 'PASS: whole-Waybar opacity and Hyprland layer blur'
-
-"$TEST_HOME/.local/bin/uniblur" '80.9%' >/dev/null
-grep -Fq 'hyprctl keyword decoration:active_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: unified Hyprland opacity'; exit 1; }
-grep -Fq 'opacity: 0.8090' "$TEST_HOME/.config/waybar/blur-opacity.css" || { echo 'FAIL: unified Waybar opacity'; exit 1; }
-grep -Fq 'hyprctl keyword decoration:inactive_opacity 0.8090' "$MOCK_LOG" || { echo 'FAIL: unified unfocused opacity'; exit 1; }
-echo 'PASS: uniblur applies Hyprland opacity and Waybar opacity'
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+export HOME="$T/home" MOCK_LOG="$T/log" HYPRLAND_INSTANCE_SIGNATURE=test PATH="$T/bin:$PATH"
+mkdir -p "$HOME/.local/bin" "$HOME/.config/waybar" "$T/bin"
+cat > "$T/bin/hyprctl" <<'MOCK'
+#!/usr/bin/env bash
+printf 'hyprctl %s\n' "$*" >> "$MOCK_LOG"
+[[ "${MOCK_HYPRCTL_FAIL:-0}" != 1 ]] || { echo 'mock failure' >&2; exit 1; }
+[[ "${1:-}" != eval ]] || echo ok
+MOCK
+for name in pkill sleep waybar; do printf '#!/usr/bin/env bash\nexit 0\n' > "$T/bin/$name"; done
+chmod 755 "$T/bin/"*
+for name in cyberarch-blur-common backblur wayblur uniblur; do install -m 755 "$PROJECT_DIR/payload/home/.local/bin/$name" "$HOME/.local/bin/$name"; done
+for name in config.jsonc style.css wallust-colors.css; do install -m 644 "$PROJECT_DIR/payload/home/.config/waybar/$name" "$HOME/.config/waybar/$name"; done
+source "$HOME/.local/bin/cyberarch-blur-common"
+[[ "$(parse_percent 80.9%)" == 0.8090 ]] || exit 1
+if parse_percent 100.1% >/dev/null 2>&1; then echo 'FAIL: range'; exit 1; fi
+"$HOME/.local/bin/backblur" 80.9% >/dev/null
+grep -Fq 'active_opacity = 0.8090, inactive_opacity = 0.8600' "$MOCK_LOG"
+grep -Fxq active=0.8090 "$HOME/.local/state/cyberpunk/backblur.state"
+grep -Fxq inactive=0.8600 "$HOME/.local/state/cyberpunk/backblur.state"
+grep -Fq 'active_opacity = 0.8090' "$HOME/.config/hypr/backblur.lua"
+echo 'PASS: active opacity runtime and persistence'
+"$HOME/.local/bin/backblur" -inactive 50% >/dev/null
+grep -Fq 'active_opacity = 0.8090, inactive_opacity = 0.5000' "$MOCK_LOG"
+grep -Fxq active=0.8090 "$HOME/.local/state/cyberpunk/backblur.state"
+grep -Fxq inactive=0.5000 "$HOME/.local/state/cyberpunk/backblur.state"
+"$HOME/.local/bin/backblur" status | grep -Fq 'inactive=0.5000'
+"$HOME/.local/bin/backblur" off >/dev/null
+grep -Fxq active=1.0000 "$HOME/.local/state/cyberpunk/backblur.state"
+grep -Fxq inactive=1.0000 "$HOME/.local/state/cyberpunk/backblur.state"
+echo 'PASS: independent inactive value, status, and off'
+if MOCK_HYPRCTL_FAIL=1 "$HOME/.local/bin/backblur" 40% >/dev/null 2>&1; then echo 'FAIL: false success'; exit 1; fi
+grep -Fxq active=1.0000 "$HOME/.local/state/cyberpunk/backblur.state"
+echo 'PASS: runtime errors do not mutate persistent settings'
+"$HOME/.local/bin/wayblur" 80.9% >/dev/null
+grep -Fq 'window#waybar' "$HOME/.config/waybar/blur-opacity.css"
+grep -Fq 'opacity: 0.8090' "$HOME/.config/waybar/blur-opacity.css"
+grep -Fq 'layerrule blur on, match:namespace waybar' "$MOCK_LOG"
+echo 'PASS: WayBlur remains unchanged'
+"$HOME/.local/bin/uniblur" 80.9% >/dev/null
+grep -Fq 'active_opacity = 0.8090' "$HOME/.config/hypr/backblur.lua"
+grep -Fq 'inactive_opacity = 0.8090' "$HOME/.config/hypr/backblur.lua"
+grep -Fq 'opacity: 0.8090' "$HOME/.config/waybar/blur-opacity.css"
+echo 'PASS: UniBlur keeps both opacity values synchronized'
