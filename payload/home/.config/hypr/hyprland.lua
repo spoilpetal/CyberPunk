@@ -436,3 +436,11 @@ hl.window_rule({
 
 -- Keep software cursor rendering enabled after GPU/compositor crashes
 hl.config({ cursor = { no_hardware_cursors = 1 } })
+
+-- Load BackBlur persistent opacity overrides, if configured.
+local backblurConfig = home .. "/.config/hypr/backblur.lua"
+local backblurFile = io.open(backblurConfig, "r")
+if backblurFile then
+    backblurFile:close()
+    dofile(backblurConfig)
+end
