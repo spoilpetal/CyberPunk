@@ -1,32 +1,43 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
 usage() {
-    printf 'Usage: neochange /path/to/image\nChanges the Neofetch artwork without creating a backup.\n'
+    printf 'Usage: neochange /path/to/image\n'
+    printf 'Changes active Neofetch artwork and selects Chafa without creating a backup.\n'
 }
-
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then usage; exit 0; fi
 if [[ $# -ne 1 || ! -f "$1" ]]; then usage >&2; exit 1; fi
-if ! command -v magick >/dev/null 2>&1; then
-    printf 'ERROR: ImageMagick (magick) is required.\n' >&2
-    exit 1
-fi
-if ! magick identify "$1" >/dev/null 2>&1; then
-    printf 'ERROR: Invalid or unsupported image: %s\n' "$1" >&2
-    exit 1
-fi
-
-# Match the active Neofetch config and the bundled default image.
-destination="$HOME/.config/neofetch/night-city.png"
-cache_dir="$HOME/.cache/thumbnails/neofetch"
-mkdir -p "$(dirname "$destination")"
-temporary="$(mktemp --suffix=.png "${destination%.png}.tmp.XXXXXX")"
-cleanup() { rm -f -- "$temporary"; }
+command -v magick >/dev/null 2>&1 || { printf 'ERROR: ImageMagick (magick) is required.\n' >&2; exit 1; }
+command -v chafa >/dev/null 2>&1 || { printf 'ERROR: Chafa is required for Neofetch image rendering.\n' >&2; exit 1; }
+magick identify "$1" >/dev/null 2>&1 || { printf 'ERROR: Invalid or unsupported image: %s\n' "$1" >&2; exit 1; }
+config_dir="$HOME/.config/neofetch"
+config="$config_dir/config.conf"
+destination="$config_dir/night-city.png"
+mkdir -p -- "$config_dir"
+image_tmp="$(mktemp --suffix=.png "${destination%.png}.tmp.XXXXXX")"
+config_tmp="$(mktemp "${config}.tmp.XXXXXX")"
+cleanup() { rm -f -- "$image_tmp" "$config_tmp"; }
 trap cleanup EXIT
-
-magick "$1" -auto-orient -strip -define png:compression-level=9 "$temporary"
-mv -f -- "$temporary" "$destination"
-if [[ -d "$cache_dir" ]]; then
-    find "$cache_dir" -maxdepth 1 -type f -name '*configneofetchnight-city.png.png' -delete
+magick "$1" -auto-orient -strip -define png:compression-level=9 "$image_tmp"
+magick identify "$image_tmp" >/dev/null 2>&1 || { printf 'ERROR: Converted artwork failed validation.\n' >&2; exit 1; }
+if [[ -f "$config" ]]; then
+    awk '
+        /^[[:space:]]*image_backend[[:space:]]*=/ { print "image_backend=\"chafa\""; backend++; next }
+        /^[[:space:]]*image_source[[:space:]]*=/ { print "image_source=\"$HOME/.config/neofetch/night-city.png\""; source++; next }
+        { print }
+        END {
+            if (!backend) print "image_backend=\"chafa\""
+            if (!source) print "image_source=\"$HOME/.config/neofetch/night-city.png\""
+        }
+    ' "$config" > "$config_tmp"
+    chmod --reference="$config" "$config_tmp"
+else
+    printf '# CyberPunk // managed by neochange\nimage_backend="chafa"\nimage_source="$HOME/.config/neofetch/night-city.png"\nimage_size="30%%"\n' > "$config_tmp"
+    chmod 600 "$config_tmp"
 fi
-printf 'SUCCESS: Neofetch artwork updated.\n'
+mv -f -- "$image_tmp" "$destination"
+mv -f -- "$config_tmp" "$config"
+if [[ -d "$HOME/.cache/thumbnails/neofetch" ]]; then
+    find "$HOME/.cache/thumbnails/neofetch" -maxdepth 1 -type f -delete
+fi
+printf 'SUCCESS: Neofetch now uses Chafa and the selected CyberPunk artwork.\n'
+printf 'Image: %s\nConfig: %s\n' "$destination" "$config"

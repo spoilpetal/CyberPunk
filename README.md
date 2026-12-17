@@ -379,14 +379,20 @@ uniblur 81%
 uniblur 80.9%
 ```
 
-- `backblur` changes **Kitty's background opacity only** through Kitty's native `background_opacity` setting. It does not change Hyprland active/inactive window opacity, so terminal text and foreground controls remain opaque.
+- `backblur` sets Hyprland's global `decoration.active_opacity` and `decoration.inactive_opacity` for application windows, then ensures Hyprland background blur is enabled and ignores window opacity when rendering the blur. It applies to supported Hyprland-managed windows, not just Kitty.
 - `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule. It is not limited to the panel background.
-- `uniblur` combines Kitty background transparency with whole-Waybar opacity. It does not fade application-window foregrounds.
+- `uniblur` applies the same percentage to Hyprland application windows and the whole Waybar window.
 
-The Kitty transparency setting is written to
-`~/.config/kitty/cyberarch-transparency.conf`. Open a new Kitty window or
-reload Kitty's configuration with `Ctrl+Shift+F5` after changing it.
-`backblur off` restores an opaque Kitty background.
+BackBlur writes the active and inactive opacity values directly into
+`~/.config/hypr/hyprland.lua` and applies them immediately with `hyprctl`.
+The settings persist across login. `backblur off` restores fully opaque
+application windows (100%). Hyprland's existing blur size and passes are kept;
+blur is explicitly configured to ignore window opacity so the background
+remains blurred through translucent windows.
+
+The percentage is the window opacity (for example, `80.9%` means 80.9%
+opaque / 19.1% transparent). Window-specific opacity rules can further
+multiply or override the global opacity.
 
 Hyprland's compositor blur remains controlled by the existing Hyprland
 configuration. The Kitty background must contain transparent pixels for the
