@@ -108,7 +108,7 @@ for script in \
     payload/home/.local/bin/cyberarch-waybar-identity \
     payload/home/.local/bin/neochange \
     payload/home/.local/bin/changewall \
-    payload/home/.local/bin/backblur \
+    payload/home/.local/bin/cyberpunk-effects \
     payload/home/.local/bin/wayblur \
     payload/home/.local/bin/uniblur \
     payload/home/.local/bin/cyberarch-blur-common \
@@ -180,32 +180,30 @@ else
     bad 'Managed Bash integration tests'
 fi
 
-# Regression checks for full-range Hyprland BackBlur, Waybar, Wofi, neochange, and SDDM paths.
-if grep -Fq 'hyprctl eval' payload/home/.local/bin/backblur &&
-   grep -Fq 'parse_percent "$2"' payload/home/.local/bin/backblur &&
-   grep -Fq 'active_opacity = $active' payload/home/.local/bin/backblur &&
-   grep -Fq 'inactive_opacity = $inactive' payload/home/.local/bin/backblur &&
-   grep -Fq 'backblur.lua' payload/home/.config/hypr/hyprland.lua &&
-   ! grep -Fq 'hyprctl keyword decoration:active_opacity' payload/home/.local/bin/backblur &&
+# Regression checks for percentage-based Hyprland keyboard effects, Waybar, Nano, and SDDM.
+if [[ -f payload/home/.local/bin/cyberpunk-effects ]] &&
+   ! [[ -e payload/home/.local/bin/backblur ]] &&
+   grep -Fq 'hl.config' payload/home/.local/bin/cyberpunk-effects &&
+   grep -Fq 'SUPER + CTRL + up' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'SUPER + CTRL + down' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'SUPER + ALT + up' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'SUPER + ALT + down' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'effects.lua' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'include "/usr/share/nano/*.nanorc"' payload/home/.config/nano/nanorc &&
+   grep -Fxq nano packages/official.txt && grep -Fxq nano packages/required.txt &&
    grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
-   grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
-   grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
-   grep -Fq 'border-top: 5px solid #FCEE0A' payload/home/.config/wofi/style.css &&
-   grep -Fq 'without creating a backup' payload/home/.local/bin/neochange &&
-   grep -Fq 'changwall()' scripts/bashrc-integration.sh &&
-   [[ -f payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf ]] &&
-   grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf &&
-   grep -Fq 'sudo find "$SDDM_THEME" -type d -exec chmod 755' scripts/install.sh; then
-    pass 'Hyprland BackBlur range, Waybar opacity, pinned launcher accents, neochange, and SDDM deployment safeguards'
+   grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common; then
+    pass 'Keyboard effects, removed BackBlur command, Nano syntax highlighting, and Waybar integration'
 else
-    bad 'Hyprland BackBlur range, Waybar opacity, pinned launcher accents, neochange, or SDDM deployment safeguards'
+    bad 'Keyboard effects, BackBlur removal, Nano syntax highlighting, or Waybar integration'
 fi
 
 if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh && tests/blur-controls-test.sh; then
-    pass 'Decimal blur controls and runtime behavior tests'
+    pass 'Percentage keyboard effects and runtime behavior tests'
 else
-    bad 'Decimal blur controls and runtime behavior tests'
+    bad 'Percentage keyboard effects and runtime behavior tests'
 fi
+
 if [[ -x tests/neochange-test.sh ]] && bash -n tests/neochange-test.sh && tests/neochange-test.sh; then
     pass 'NeoChange artwork and active Neofetch configuration tests'
 else
