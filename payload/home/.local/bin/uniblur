@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ $# -eq 1 ]] || { echo "Usage: uniblur <0-100%>" >&2; exit 2; }
-"$HOME/.local/bin/cyberpunk-effects" opacity-set "$1"
+bash "$HOME/.local/bin/cyberpunk-effects" opacity-set "$1"
 "$HOME/.local/bin/wayblur" "$1"
 printf 'Hyprland window opacity and whole-Waybar opacity set to %s.\n' "$1"
