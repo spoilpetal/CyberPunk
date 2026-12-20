@@ -130,7 +130,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 0,
+        rounding       = 10,
         rounding_power = 1,
 
         -- Change transparency of focused and unfocused windows
@@ -156,11 +156,13 @@ hl.config({
             },
         },
 
+        -- Background blur tuned from the user's verified live Hyprland settings.
+        -- Keeps blur subtle and avoids adding artificial vibrancy to foreground content.
         blur = {
             enabled   = true,
-            size      = 1,
-            passes    = 3,
-            vibrancy  = 0.1696,
+            size      = 3,
+            passes    = 1,
+            vibrancy  = 0.0,
         },
     },
 
