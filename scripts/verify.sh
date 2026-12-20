@@ -243,7 +243,7 @@ else
     bad 'SDDM opt-in choice tests'
 fi
 
-if [[ -x tests/sddm-enable-test.sh ]] && bash -n tests/sddm-enable-test.sh && tests/sddm-enable-test.sh; then
+if [[ -f tests/sddm-enable-test.sh ]] && bash -n tests/sddm-enable-test.sh && bash tests/sddm-enable-test.sh; then
     pass 'SDDM boot enablement and rollback tests'
 else
     bad 'SDDM boot enablement and rollback tests'
