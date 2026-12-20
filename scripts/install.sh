@@ -704,12 +704,12 @@ rm -f -- "$MARKER" || fail 'Could not remove completed installation marker.'
 if ((CYBER_SDDM_BOOT_ENABLE == 1)); then
     cyber_sddm_enable_at_boot ||
         fail 'Automatic SDDM setup failed. Desktop files are installed, but SDDM was not verified; see diagnostics above.'
-    printf 'SDDM is enabled for future boots and has been started successfully.\\n'
+    printf 'SDDM is enabled for future boots and has been started successfully.\n'
 else
-    printf 'SDDM boot enablement was declined; its current service state was left unchanged.\\n'
+    printf 'SDDM boot enablement was declined; its current service state was left unchanged.\n'
 fi
 
-printf '\\nInstallation finished successfully.\\n'
-printf 'Backup location: %s\\n' "$BACKUP_ROOT"
-printf 'The managed Cyberpunk prompt block was added to .bashrc; existing content was preserved.\\n'
-printf 'File restoration instructions will be provided in docs/RESTORE.md.\\n'
+printf '\nInstallation finished successfully.\n'
+printf 'Backup location: %s\n' "$BACKUP_ROOT"
+printf 'The managed Cyberpunk prompt block was added to .bashrc; existing content was preserved.\n'
+printf 'File restoration instructions will be provided in docs/RESTORE.md.\n'
