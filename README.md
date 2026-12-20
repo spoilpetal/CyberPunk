@@ -74,7 +74,9 @@ Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/Cy
 - Dynamic wallpaper and Waybar color customization through `changewall`.
 - Neofetch artwork customization through `neochange`.
 - XDG desktop portal configuration.
-- SDDM login screen theme deployment and explicit active-theme selection.\n- Percentage-based Hyprland blur and opacity keyboard controls.\n- Nano syntax highlighting.
+- SDDM login screen theme deployment and explicit active-theme selection.
+- Percentage-based Hyprland blur and opacity keyboard controls.
+- Nano syntax highlighting.
 - Package installation through Pacman.
 - Managed file backups before deployment.
 - Installation planning mode.
@@ -296,10 +298,7 @@ However, the following have not been comprehensively tested:
 - Every graphics and input-device combination.
 - Every possible SDDM and Hyprland configuration.
 
-The rebuilt archive has passed its static verification suite and isolated mocked
-runtime tests for the percentage controls. It has **not** yet been boot-tested on
-the 3 GB RAM / 20 GB disk / 2-core GNOME Boxes guest. SDDM rendering and a complete
-login cycle must be verified on that VM before treating the greeter as proven.
+The previous archive passed its static verification suite and isolated mocked runtime tests. The new keyboard effects and SDDM boot-target changes still require a fresh verification run. The updated installer has **not** yet been boot-tested on the 3 GB RAM / 20 GB disk / 2-core GNOME Boxes guest. SDDM rendering and a complete login cycle must be verified on that VM before treating the greeter as proven.
 
 Successful testing on one system does not guarantee compatibility with every Arch Linux installation.
 
@@ -318,8 +317,7 @@ run the installer again. It backs up the managed files before replacing them:
 
 Choose `YES` at the confirmation prompt. When asked whether to enable SDDM, choose
 `y` only if SDDM should be your display manager. Open a new terminal after the update
-so the `~/.local/bin` PATH addition is loaded. Existing display-manager conflicts
-must be checked before rebooting.
+so the `~/.local/bin` PATH addition is loaded. If upgrading from a release that shipped BackBlur, remove the obsolete command with `rm -f ~/.local/bin/backblur`. Existing display-manager conflicts must be checked before rebooting.
 
 ## Customization Tools
 
