@@ -29,7 +29,7 @@ grep -Fq 'size = 4' "$MOCK_LOG"
 grep -Fxq 'blur=20' "$HOME/.local/state/cyberpunk/effects.state"
 grep -Fq 'size = 4' "$HOME/.config/hypr/effects.lua"
 echo 'PASS: blur shortcut increments 5%, applies immediately, and persists'
-"$HOME/.local/bin/cyberpunk-effects" opacity-down >/dev/null
+"$HOME/.local/bin/cyberpunk-effects" transparency-up >/dev/null
 grep -Fxq 'active=85' "$HOME/.local/state/cyberpunk/effects.state"
 grep -Fxq 'inactive=81' "$HOME/.local/state/cyberpunk/effects.state"
 grep -Fq 'active_opacity = 0.8500' "$HOME/.config/hypr/effects.lua"
