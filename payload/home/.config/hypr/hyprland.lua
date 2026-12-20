@@ -319,7 +319,13 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-toggle
 hl.bind("CTRL + SHIFT + G", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-glow toggle"))
 
 
--- Independent 5% keyboard controls for compositor blur and window opacity.\nhl.bind("SUPER + CTRL + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects blur-up"))\nhl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects blur-down"))\nhl.bind("SUPER + ALT + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects opacity-up"))\nhl.bind("SUPER + ALT + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects opacity-down"))\n\n-- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
+-- Independent 5% keyboard controls for compositor blur and window opacity.
+hl.bind("SUPER + CTRL + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects blur-up"))
+hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects blur-down"))
+hl.bind("SUPER + ALT + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects opacity-up"))
+hl.bind("SUPER + ALT + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects opacity-down"))
+
+-- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
@@ -439,10 +445,10 @@ hl.window_rule({
 -- Keep software cursor rendering enabled after GPU/compositor crashes
 hl.config({ cursor = { no_hardware_cursors = 1 } })
 
--- Load BackBlur persistent opacity overrides, if configured.
-local backblurConfig = home .. "/.config/hypr/backblur.lua"
-local backblurFile = io.open(backblurConfig, "r")
-if backblurFile then
-    backblurFile:close()
-    dofile(backblurConfig)
+-- Load persistent keyboard-effects overrides, if configured.
+local effectsConfig = home .. "/.config/hypr/effects.lua"
+local effectsFile = io.open(effectsConfig, "r")
+if effectsFile then
+    effectsFile:close()
+    dofile(effectsConfig)
 end
