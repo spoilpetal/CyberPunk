@@ -30,5 +30,6 @@ cyber_sddm_enable_at_boot() {
         printf 'Another display manager is selected (%s). Refusing to enable SDDM over it.\n' "$current_dm" >&2
         return 1
     fi
-    sudo systemctl enable sddm.service
+    sudo systemctl enable sddm.service || return 1
+    sudo systemctl set-default graphical.target
 }
