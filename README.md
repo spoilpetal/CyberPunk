@@ -75,6 +75,8 @@ Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/Cy
 - Neofetch artwork customization through `neochange`.
 - XDG desktop portal configuration.
 - SDDM login screen theme deployment and explicit active-theme selection.
+- Percentage-based Hyprland blur and opacity keyboard controls.
+- Nano syntax highlighting.
 - Package installation through Pacman.
 - Managed file backups before deployment.
 - Installation planning mode.
@@ -174,7 +176,7 @@ During installation:
 
 **SDDM is not enabled automatically.**
 
-If you choose Yes, the installer enables `sddm.service` for future boots. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. It does not start or restart the current graphical session, and it does not disable another display manager.
+If you choose Yes, the installer sets the systemd default target to `graphical.target` and enables `sddm.service` for future boots. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. It does not start or restart the current graphical session, and it does not disable another display manager. If enabling SDDM fails, the installer attempts to restore the previous default target.
 
 After reboot, if the themed greeter does not appear, inspect the active display manager:
 
@@ -296,10 +298,7 @@ However, the following have not been comprehensively tested:
 - Every graphics and input-device combination.
 - Every possible SDDM and Hyprland configuration.
 
-The rebuilt archive has passed its static verification suite and isolated mocked
-runtime tests for the percentage controls. It has **not** yet been boot-tested on
-the 3 GB RAM / 20 GB disk / 2-core GNOME Boxes guest. SDDM rendering and a complete
-login cycle must be verified on that VM before treating the greeter as proven.
+The previous archive passed its static verification suite and isolated mocked runtime tests. The new keyboard effects and SDDM boot-target changes still require a fresh verification run. The updated installer has **not** yet been boot-tested on the 3 GB RAM / 20 GB disk / 2-core GNOME Boxes guest. SDDM rendering and a complete login cycle must be verified on that VM before treating the greeter as proven.
 
 Successful testing on one system does not guarantee compatibility with every Arch Linux installation.
 
@@ -318,8 +317,7 @@ run the installer again. It backs up the managed files before replacing them:
 
 Choose `YES` at the confirmation prompt. When asked whether to enable SDDM, choose
 `y` only if SDDM should be your display manager. Open a new terminal after the update
-so the `~/.local/bin` PATH addition is loaded. Existing display-manager conflicts
-must be checked before rebooting.
+so the `~/.local/bin` PATH addition is loaded. If upgrading from a release that shipped BackBlur, remove the obsolete command with `rm -f ~/.local/bin/backblur`. Existing display-manager conflicts must be checked before rebooting.
 
 ## Customization Tools
 
@@ -361,33 +359,25 @@ The wallpaper and theme colors are updated together to maintain a consistent des
 
 ---
 
-### Blur and transparency controls
+### Keyboard blur and opacity controls
 
-The three commands accept a percentage from `0%` to `100%`, including
-decimals such as `80.9%`. They require an active Hyprland session.
+Four shortcuts adjust Hyprland's compositor blur and whole-window opacity independently in 5% steps:
 
-```bash
-backblur 81%
-backblur 80.9%
-backblur off
+| Shortcut | Action |
+|---|---|
+| `SUPER + CTRL + ↑` | Increase background blur |
+| `SUPER + CTRL + ↓` | Decrease background blur |
+| `SUPER + ALT + ↑` | Increase transparency (more transparent) |
+| `SUPER + ALT + ↓` | Decrease transparency (less transparent) |
 
-wayblur 81%
-wayblur 80.9%
+Both controls are clamped to 0–100%. Blur percentage maps to a Hyprland blur size from 0–20; the blur pass count remains at one to keep the effect modest on lower-powered hardware. The shipped starting blur is size 3 (15%). Transparency shortcuts adjust focused and unfocused window opacity together while retaining their relative difference.
 
-uniblur 81%
-uniblur 80.9%
-```
+The settings apply immediately through Hyprland's Lua API and persist in `~/.local/state/cyberpunk/effects.state` with a managed Lua override at `~/.config/hypr/effects.lua`. There is no standalone `backblur` command.
 
-- `backblur` maps the entered percentage directly across Hyprland's documented opacity range: `0%` becomes `0.0`, `50%` becomes `0.5`, and `100%` becomes `1.0`. It applies the same value to focused and unfocused windows. `backblur off` restores full opacity (`1.0`).
-- `wayblur` adjusts the opacity of the entire Waybar GTK window and enables the Waybar layer blur rule.
-- `uniblur` combines Hyprland BackBlur with whole-Waybar opacity.
+**Opacity affects the complete window surface**, including foreground text, icons, and controls. Compositor blur samples content behind eligible translucent surfaces; it does not identify foreground pixels inside an arbitrary application.
 
-BackBlur updates the running Hyprland session immediately through
-`hyprctl`. The configured defaults (`0.90` focused / `0.86` unfocused)
-remain in the Lua config and take effect again when Hyprland reloads that
-configuration or starts a new session. The compositor's background blur
-settings remain separate from the percentage control.
- 
+`wayblur <0-100%>` remains available for whole-Waybar opacity and layer blur. `uniblur <0-100%>` applies a common opacity to Hyprland windows and Waybar.
+
 ### Animated RGB window glow
 
 Hyprland's native gradient shadow and glow renderers extend the existing

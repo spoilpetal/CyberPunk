@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+STATE_DIR="$HOME/.local/state/cyberpunk"
+STATE_FILE="$STATE_DIR/effects.state"
+CONFIG_DIR="$HOME/.config/hypr"
+LUA_FILE="$CONFIG_DIR/effects.lua"
+
+need_hypr() {
+    command -v hyprctl >/dev/null 2>&1 || { echo "hyprctl is required." >&2; exit 1; }
+    [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || { echo "Run this shortcut inside Hyprland." >&2; exit 1; }
+}
+
+read_option() {
+    local key="$1" fallback="$2" output value
+    output="$(hyprctl getoption "$key" 2>/dev/null || true)"
+    value="$(awk -F': ' '/^(float|int):/ { print $2; exit }' <<< "$output")"
+    [[ "$value" =~ ^[0-9]+([.][0-9]+)?$ ]] || value="$fallback"
+    printf '%s\n' "$value"
+}
+
+load_state() {
+    BLUR=15
+    ACTIVE=90
+    INACTIVE=86
+    if [[ -f "$STATE_FILE" && ! -L "$STATE_FILE" ]]; then
+        local key value
+        while IFS='=' read -r key value; do
+            case "$key" in
+                blur) [[ "$value" =~ ^([0-9]|[1-9][0-9]|100)$ ]] || return 1; BLUR="$value" ;;
+                active) [[ "$value" =~ ^([0-9]|[1-9][0-9]|100)$ ]] || return 1; ACTIVE="$value" ;;
+                inactive) [[ "$value" =~ ^([0-9]|[1-9][0-9]|100)$ ]] || return 1; INACTIVE="$value" ;;
+                ''|'#'*) ;;
+                *) echo "Invalid effects state key: $key" >&2; return 1 ;;
+            esac
+        done < "$STATE_FILE"
+        return 0
+    fi
+
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        local raw
+        raw="$(read_option decoration.blur.size 3)"
+        BLUR="$(awk -v n="$raw" 'BEGIN { p=int(n*5+0.5); if(p<0)p=0; if(p>100)p=100; print p }')"
+        raw="$(read_option decoration.active_opacity 0.90)"
+        ACTIVE="$(awk -v n="$raw" 'BEGIN { p=int(n*100+0.5); if(p<0)p=0; if(p>100)p=100; print p }')"
+        raw="$(read_option decoration.inactive_opacity 0.86)"
+        INACTIVE="$(awk -v n="$raw" 'BEGIN { p=int(n*100+0.5); if(p<0)p=0; if(p>100)p=100; print p }')"
+    fi
+}
+
+save_and_apply() {
+    local blur_size enabled active inactive tmp_state tmp_lua response
+    blur_size=$(( (BLUR * 20 + 50) / 100 ))
+    enabled=true
+    (( BLUR == 0 )) && enabled=false && blur_size=1
+    active="$(awk -v n="$ACTIVE" 'BEGIN { printf "%.4f", n/100 }')"
+    inactive="$(awk -v n="$INACTIVE" 'BEGIN { printf "%.4f", n/100 }')"
+
+    response="$(hyprctl eval "hl.config({ decoration = { active_opacity = $active, inactive_opacity = $inactive, blur = { enabled = $enabled, size = $blur_size, passes = 1, vibrancy = 0.0 } } })" 2>&1)" || {
+        printf 'CyberPunk effects: Hyprland rejected the update.\n%s\n' "$response" >&2
+        return 1
+    }
+    [[ "$response" == ok ]] || { printf 'CyberPunk effects: unexpected Hyprland response: %s\n' "$response" >&2; return 1; }
+
+    mkdir -p "$STATE_DIR" "$CONFIG_DIR"
+    tmp_state="$(mktemp "$STATE_DIR/.effects.state.XXXXXX")"
+    tmp_lua="$(mktemp "$CONFIG_DIR/.effects.lua.XXXXXX")"
+    printf 'blur=%s\nactive=%s\ninactive=%s\n' "$BLUR" "$ACTIVE" "$INACTIVE" > "$tmp_state"
+    cat > "$tmp_lua" <<LUA
+-- Managed by CyberPunk keyboard effects. Blur scale: 0-100%.
+hl.config({ decoration = {
+    active_opacity = $active,
+    inactive_opacity = $inactive,
+    blur = { enabled = $enabled, size = $blur_size, passes = 1, vibrancy = 0.0 },
+} })
+LUA
+    chmod 600 "$tmp_state" "$tmp_lua"
+    mv -f "$tmp_state" "$STATE_FILE"
+    mv -f "$tmp_lua" "$LUA_FILE"
+    printf 'Blur %s%% (size %s/20) | active opacity %s%% | inactive opacity %s%%\n' "$BLUR" "$blur_size" "$ACTIVE" "$INACTIVE"
+}
+
+need_hypr
+load_state
+case "${1:-}" in
+    blur-up) (( BLUR < 100 )) && BLUR=$(( BLUR + 5 )); (( BLUR > 100 )) && BLUR=100 ;;
+    blur-down) (( BLUR > 0 )) && BLUR=$(( BLUR - 5 )); (( BLUR < 0 )) && BLUR=0 ;;
+    transparency-up)
+        (( ACTIVE > 0 )) && ACTIVE=$(( ACTIVE - 5 )); (( INACTIVE > 0 )) && INACTIVE=$(( INACTIVE - 5 ))
+        (( ACTIVE < 0 )) && ACTIVE=0; (( INACTIVE < 0 )) && INACTIVE=0 ;;
+    transparency-down)
+        (( ACTIVE < 100 )) && ACTIVE=$(( ACTIVE + 5 )); (( INACTIVE < 100 )) && INACTIVE=$(( INACTIVE + 5 ))
+        (( ACTIVE > 100 )) && ACTIVE=100; (( INACTIVE > 100 )) && INACTIVE=100 ;;
+    opacity-set)
+        [[ "${2:-}" =~ ^([0-9]{1,3})(%?)$ ]] || { echo "Usage: internal opacity-set <0-100%>" >&2; exit 2; }
+        ACTIVE="${BASH_REMATCH[1]}"; INACTIVE="$ACTIVE"
+        (( ACTIVE <= 100 )) || { echo "Opacity must be 0-100%." >&2; exit 2; } ;;
+    *)
+        echo "This is an internal keyboard-shortcut helper." >&2
+        exit 2 ;;
+esac
+save_and_apply

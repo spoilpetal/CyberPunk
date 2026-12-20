@@ -705,7 +705,7 @@ if ((CYBER_SDDM_BOOT_ENABLE == 1)); then
     if cyber_sddm_enable_at_boot; then
         printf 'SDDM is enabled to start at boot. It was not started in the current session.\n'
     else
-        printf 'WARNING: SDDM could not be enabled. The desktop files were installed; enable it later with: sudo systemctl enable sddm.service\n' >&2
+        printf 'WARNING: SDDM could not be enabled. Check the systemd default target and enable it later with: sudo systemctl set-default graphical.target && sudo systemctl enable sddm.service\n' >&2
     fi
 else
     printf 'SDDM boot enablement was declined; its current service state was left unchanged.\n'

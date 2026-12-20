@@ -26,3 +26,4 @@ noto-fonts
 noto-fonts-emoji
 chafa
 imagemagick
+nano

@@ -108,7 +108,6 @@ for script in \
     payload/home/.local/bin/cyberarch-waybar-identity \
     payload/home/.local/bin/neochange \
     payload/home/.local/bin/changewall \
-    payload/home/.local/bin/backblur \
     payload/home/.local/bin/wayblur \
     payload/home/.local/bin/uniblur \
     payload/home/.local/bin/cyberarch-blur-common \
@@ -180,13 +179,22 @@ else
     bad 'Managed Bash integration tests'
 fi
 
-# Regression checks for full-range Hyprland BackBlur, Waybar, Wofi, neochange, and SDDM paths.
-if grep -Fq 'hyprctl eval' payload/home/.local/bin/backblur &&
-   grep -Fq 'parse_percent "$2"' payload/home/.local/bin/backblur &&
-   grep -Fq 'active_opacity = $active' payload/home/.local/bin/backblur &&
-   grep -Fq 'inactive_opacity = $inactive' payload/home/.local/bin/backblur &&
-   grep -Fq 'backblur.lua' payload/home/.config/hypr/hyprland.lua &&
-   ! grep -Fq 'hyprctl keyword decoration:active_opacity' payload/home/.local/bin/backblur &&
+# Regression checks for keyboard effects, Waybar, Wofi, neochange, and SDDM paths.
+if [[ -f payload/home/.local/bin/cyberpunk-effects ]] &&
+   bash -n payload/home/.local/bin/cyberpunk-effects &&
+   ! [[ -e payload/home/.local/bin/backblur ]] &&
+   grep -Fq 'hl.config' payload/home/.local/bin/cyberpunk-effects &&
+   grep -Fq 'SUPER + CTRL + up' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'SUPER + CTRL + down' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'SUPER + ALT + up' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'SUPER + ALT + down' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'effects.lua' payload/home/.config/hypr/hyprland.lua &&
+   ! grep -Fq 'backblur.lua' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'size      = 3,' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'passes    = 1,' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'vibrancy  = 0.0,' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'include "/usr/share/nano/*.nanorc"' payload/home/.config/nano/nanorc &&
+   grep -Fxq nano packages/official.txt && grep -Fxq nano packages/required.txt &&
    grep -Fq 'window#waybar' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'opacity: ${opacity}' payload/home/.local/bin/cyberarch-blur-common &&
    grep -Fq 'match:namespace waybar' payload/home/.local/bin/cyberarch-blur-common &&
@@ -196,16 +204,17 @@ if grep -Fq 'hyprctl eval' payload/home/.local/bin/backblur &&
    [[ -f payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf ]] &&
    grep -Fq 'Current=night-city-blackwall' payload/usr/lib/sddm/sddm.conf.d/zz-cyberpunk.conf &&
    grep -Fq 'sudo find "$SDDM_THEME" -type d -exec chmod 755' scripts/install.sh; then
-    pass 'Hyprland BackBlur range, Waybar opacity, pinned launcher accents, neochange, and SDDM deployment safeguards'
+    pass 'Keyboard effects, BackBlur removal, Nano highlighting, Waybar, Wofi, neochange, and SDDM safeguards'
 else
-    bad 'Hyprland BackBlur range, Waybar opacity, pinned launcher accents, neochange, or SDDM deployment safeguards'
+    bad 'Keyboard effects, BackBlur removal, Nano highlighting, Waybar, Wofi, neochange, or SDDM safeguards'
 fi
 
 if [[ -x tests/blur-controls-test.sh ]] && bash -n tests/blur-controls-test.sh && tests/blur-controls-test.sh; then
-    pass 'Decimal blur controls and runtime behavior tests'
+    pass 'Percentage keyboard effects and runtime behavior tests'
 else
-    bad 'Decimal blur controls and runtime behavior tests'
+    bad 'Percentage keyboard effects and runtime behavior tests'
 fi
+
 if [[ -x tests/neochange-test.sh ]] && bash -n tests/neochange-test.sh && tests/neochange-test.sh; then
     pass 'NeoChange artwork and active Neofetch configuration tests'
 else
@@ -234,7 +243,7 @@ else
     bad 'SDDM opt-in choice tests'
 fi
 
-for doc in README.md docs/RESTORE.md docs/BUILD-DEPENDENCIES.md docs/SECURITY-REVIEW.md docs/REVIEW-REPORT.md docs/DESIGN-SYSTEM.md; do
+for doc in README.md docs/EFFECTS.md docs/RESTORE.md docs/BUILD-DEPENDENCIES.md docs/SECURITY-REVIEW.md docs/REVIEW-REPORT.md docs/DESIGN-SYSTEM.md; do
     if [[ -s "$doc" ]]; then
         pass "Documentation: $doc"
     else

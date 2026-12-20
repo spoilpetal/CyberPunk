@@ -30,3 +30,4 @@ ttf-oxanium
 neofetch
 chafa
 imagemagick
+nano
