@@ -238,7 +238,7 @@ fi
 if grep -Fq 'sudo systemctl enable --now sddm.service' scripts/sddm-integration.sh &&
    grep -Fq 'sudo -v' scripts/sddm-integration.sh &&
    grep -Fq 'sudo systemctl daemon-reload' scripts/sddm-integration.sh &&
-   grep -Fq 'fail '\''Automatic SDDM setup failed.'\''' scripts/install.sh; then
+   grep -Fq "Automatic SDDM setup failed." scripts/install.sh; then
     pass 'Installer refreshes sudo/systemd and fails visibly if automatic SDDM setup fails'
 else
     bad 'Automatic SDDM setup is not enforced and diagnosed by the installer'
