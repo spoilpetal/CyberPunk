@@ -68,6 +68,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(home .. "/.local/bin/cyberarch-random-wallpaper")
     hl.exec_cmd("hyprctl setcursor Cyberpunk-Neon-Multi 24")
     hl.exec_cmd(home .. "/.local/bin/cyberarch-start-dunst")
+    -- Apply the saved RGB preset on the initial compositor startup.
+    hl.exec_cmd(home .. "/.local/bin/cyberpunk-glow apply-saved")
 end)
 
 -- Config reloads reset runtime decoration overrides. Restore the saved RGB
