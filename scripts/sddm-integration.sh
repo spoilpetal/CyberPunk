@@ -30,13 +30,6 @@ cyber_sddm_enable_at_boot() {
         return 1
     }
 
-    if [[ "$previous_target" != graphical.target ]]; then
-        sudo systemctl set-default graphical.target || {
-            printf 'Could not set graphical.target. SDDM was not enabled.\n' >&2
-            return 1
-        }
-    fi
-
     # Package installation can outlast sudo's credential timestamp.
     # Refresh authorization and systemd's unit cache immediately before setup.
     sudo -v || {
@@ -47,6 +40,13 @@ cyber_sddm_enable_at_boot() {
         printf 'systemd could not reload its unit definitions.\n' >&2
         return 1
     }
+
+    if [[ "$previous_target" != graphical.target ]]; then
+        sudo systemctl set-default graphical.target || {
+            printf 'Could not set graphical.target. SDDM was not enabled.\n' >&2
+            return 1
+        }
+    fi
 
     # Enable boot startup and start the greeter in one explicit systemd action.
     if ! sudo systemctl enable --now sddm.service; then
