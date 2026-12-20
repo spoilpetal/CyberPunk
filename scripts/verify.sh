@@ -108,7 +108,6 @@ for script in \
     payload/home/.local/bin/cyberarch-waybar-identity \
     payload/home/.local/bin/neochange \
     payload/home/.local/bin/changewall \
-    payload/home/.local/bin/cyberpunk-effects \
     payload/home/.local/bin/wayblur \
     payload/home/.local/bin/uniblur \
     payload/home/.local/bin/cyberarch-blur-common \
