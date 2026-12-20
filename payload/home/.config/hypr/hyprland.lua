@@ -156,11 +156,13 @@ hl.config({
             },
         },
 
+        -- Background blur tuned from the user's verified live Hyprland settings.
+        -- Keeps blur subtle and avoids adding artificial vibrancy to foreground content.
         blur = {
             enabled   = true,
-            size      = 1,
-            passes    = 3,
-            vibrancy  = 0.1696,
+            size      = 3,
+            passes    = 1,
+            vibrancy  = 0.0,
         },
     },
 
