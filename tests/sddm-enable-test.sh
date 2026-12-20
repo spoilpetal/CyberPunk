@@ -45,6 +45,11 @@ case "$1" in
 esac
 MOCK
 
+cat > "$tmp/bin/journalctl" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+
 cat > "$tmp/bin/readlink" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "${MOCK_OTHER_DM:-0}" == 1 ]]; then
@@ -54,11 +59,11 @@ elif [[ -f "$MOCK_STATE/alias" ]]; then
 fi
 MOCK
 
-chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink"
+chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink" "$tmp/bin/journalctl"
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$1"; }
 reset_state() {
-    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias"
+    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded"
     printf '%s\n' multi-user.target > "$MOCK_STATE/default"
     unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
 }
