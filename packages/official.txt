@@ -25,4 +25,5 @@ qt6-declarative
 noto-fonts
 noto-fonts-emoji
 chafa
-imagemagick\nnano\n
+imagemagick
+nano
