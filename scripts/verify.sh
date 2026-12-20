@@ -231,7 +231,7 @@ else
     bad 'SDDM opt-in choice tests'
 fi
 
-for doc in README.md docs/RESTORE.md docs/BUILD-DEPENDENCIES.md docs/SECURITY-REVIEW.md docs/REVIEW-REPORT.md docs/DESIGN-SYSTEM.md; do
+for doc in README.md docs/EFFECTS.md docs/RESTORE.md docs/BUILD-DEPENDENCIES.md docs/SECURITY-REVIEW.md docs/REVIEW-REPORT.md docs/DESIGN-SYSTEM.md; do
     if [[ -s "$doc" ]]; then
         pass "Documentation: $doc"
     else
