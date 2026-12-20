@@ -68,7 +68,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(home .. "/.local/bin/cyberarch-random-wallpaper")
     hl.exec_cmd("hyprctl setcursor Cyberpunk-Neon-Multi 24")
     hl.exec_cmd(home .. "/.local/bin/cyberarch-start-dunst")
-    -- Restore the user's saved RGB glow preset (default: medium).
+end)
+
+-- Config reloads reset runtime decoration overrides. Restore the saved RGB
+-- preset after each reload, once the new configuration has been applied.
+hl.on("config.reloaded", function()
     hl.exec_cmd(home .. "/.local/bin/cyberpunk-glow apply-saved")
 end)
 -- end)
