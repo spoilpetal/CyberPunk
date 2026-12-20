@@ -29,4 +29,5 @@ ttf-rajdhani
 ttf-oxanium
 neofetch
 chafa
-imagemagick\nnano\n
+imagemagick
+nano
