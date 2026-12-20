@@ -7,7 +7,7 @@ cyber_sddm_prompt_boot_enable() {
         printf 'No answer received for the SDDM choice.\n' >&2
         return 1
     fi
-    case "\${answer,,}" in
+    case "${answer,,}" in
         y|yes) CYBER_SDDM_BOOT_ENABLE=1 ;;
         n|no|'') CYBER_SDDM_BOOT_ENABLE=0 ;;
         *) printf 'Invalid SDDM choice. Enter y/yes or n/no. No changes made.\n' >&2; return 1 ;;
@@ -70,10 +70,10 @@ cyber_sddm_enable_at_boot() {
           "$active_state" != active ||
           "$final_dm" != "$sddm_unit" ]]; then
         printf 'SDDM setup did not pass verification. Observed state and diagnostics follow.\n' >&2
-        printf '  Default target: %s (expected graphical.target)\n' "\${final_target:-unknown}" >&2
-        printf '  sddm.service enabled state: %s (expected enabled)\n' "\${enabled_state:-unknown}" >&2
-        printf '  sddm.service active state: %s (expected active)\n' "\${active_state:-unknown}" >&2
-        printf '  display-manager.service: %s (expected %s)\n' "\${final_dm:-missing}" "$sddm_unit" >&2
+        printf '  Default target: %s (expected graphical.target)\n' "${final_target:-unknown}" >&2
+        printf '  sddm.service enabled state: %s (expected enabled)\n' "${enabled_state:-unknown}" >&2
+        printf '  sddm.service active state: %s (expected active)\n' "${active_state:-unknown}" >&2
+        printf '  display-manager.service: %s (expected %s)\n' "${final_dm:-missing}" "$sddm_unit" >&2
         sudo systemctl --no-pager --full status sddm.service >&2 || true
         sudo journalctl -b -u sddm.service --no-pager -n 30 >&2 || true
         if [[ "$previous_target" != graphical.target ]]; then
