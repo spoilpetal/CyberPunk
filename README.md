@@ -367,10 +367,10 @@ Four shortcuts adjust Hyprland's compositor blur and whole-window opacity indepe
 |---|---|
 | `SUPER + CTRL + ↑` | Increase background blur |
 | `SUPER + CTRL + ↓` | Decrease background blur |
-| `SUPER + ALT + ↑` | Increase window opacity (less transparent) |
-| `SUPER + ALT + ↓` | Decrease window opacity (more transparent) |
+| `SUPER + ALT + ↑` | Increase transparency (more transparent) |
+| `SUPER + ALT + ↓` | Decrease transparency (less transparent) |
 
-Both controls are clamped to 0–100%. Blur percentage maps to a Hyprland blur size from 0–20; the blur pass count remains at one to keep the effect modest on lower-powered hardware. The shipped starting blur is size 3 (15%). Opacity shortcuts adjust focused and unfocused windows together while retaining their relative difference.
+Both controls are clamped to 0–100%. Blur percentage maps to a Hyprland blur size from 0–20; the blur pass count remains at one to keep the effect modest on lower-powered hardware. The shipped starting blur is size 3 (15%). Transparency shortcuts adjust focused and unfocused window opacity together while retaining their relative difference.
 
 The settings apply immediately through Hyprland's Lua API and persist in `~/.local/state/cyberpunk/effects.state` with a managed Lua override at `~/.config/hypr/effects.lua`. There is no standalone `backblur` command.
 
