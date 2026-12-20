@@ -319,7 +319,7 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-toggle
 hl.bind("CTRL + SHIFT + G", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-glow toggle"))
 
 
--- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
+-- Independent 5% keyboard controls for compositor blur and window opacity.\nhl.bind("SUPER + CTRL + up", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects blur-up"))\nhl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects blur-down"))\nhl.bind("SUPER + ALT + up", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects opacity-up"))\nhl.bind("SUPER + ALT + down", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects opacity-down"))\n\n-- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
