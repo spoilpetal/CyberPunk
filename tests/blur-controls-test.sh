@@ -23,6 +23,11 @@ chmod 755 "$T/bin/"*
 for name in cyberarch-blur-common backblur wayblur uniblur; do install -m 755 "$PROJECT_DIR/payload/home/.local/bin/$name" "$HOME/.local/bin/$name"; done
 for name in config.jsonc style.css wallust-colors.css; do install -m 644 "$PROJECT_DIR/payload/home/.config/waybar/$name" "$HOME/.config/waybar/$name"; done
 source "$HOME/.local/bin/cyberarch-blur-common"
+HYPR_CONFIG="$PROJECT_DIR/payload/home/.config/hypr/hyprland.lua"
+grep -A5 -F 'blur = {' "$HYPR_CONFIG" | grep -Fq 'size      = 3,'
+grep -A5 -F 'blur = {' "$HYPR_CONFIG" | grep -Fq 'passes    = 1,'
+grep -A5 -F 'blur = {' "$HYPR_CONFIG" | grep -Fq 'vibrancy  = 0.0,'
+echo 'PASS: shipped Hyprland background blur matches verified profile'
 [[ "$(parse_percent 80.9%)" == 0.8090 ]] || exit 1
 if parse_percent 100.1% >/dev/null 2>&1; then echo 'FAIL: range'; exit 1; fi
 "$HOME/.local/bin/backblur" 80.9% >/dev/null
