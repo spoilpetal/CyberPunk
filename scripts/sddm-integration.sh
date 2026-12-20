@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Interactive, opt-in SDDM boot enablement. Never starts SDDM in the current session.
+# Interactive, opt-in SDDM setup. A Yes choice enables SDDM at boot and starts it now.
 cyber_sddm_prompt_boot_enable() {
     local answer
-    if ! read -r -p 'Enable SDDM at boot? [y/N]: ' answer; then
+    if ! read -r -p 'Enable and start SDDM? [y/N]: ' answer; then
         printf 'No answer received for the SDDM choice.\n' >&2
         return 1
     fi
@@ -15,7 +15,7 @@ cyber_sddm_prompt_boot_enable() {
 }
 
 cyber_sddm_enable_at_boot() {
-    local current_dm previous_target final_target enabled_state final_dm
+    local current_dm previous_target final_target enabled_state active_state final_dm
     local sddm_unit="/usr/lib/systemd/system/sddm.service"
 
     current_dm="$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)"
@@ -37,8 +37,9 @@ cyber_sddm_enable_at_boot() {
         }
     fi
 
-    if ! sudo systemctl enable sddm.service; then
-        printf 'systemctl could not enable sddm.service.\n' >&2
+    # Enable boot startup and launch the greeter now, avoiding a separate manual command.
+    if ! sudo systemctl enable --now sddm.service; then
+        printf 'systemctl could not enable and start sddm.service.\n' >&2
         if [[ "$previous_target" != graphical.target ]]; then
             sudo systemctl set-default "$previous_target" ||
                 printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
@@ -46,18 +47,19 @@ cyber_sddm_enable_at_boot() {
         return 1
     fi
 
-    # Do not trust the enable command's exit status alone. Confirm the actual
-    # boot target, unit enablement, and display-manager alias before reporting success.
     final_target="$(systemctl get-default 2>/dev/null || true)"
     enabled_state="$(systemctl is-enabled sddm.service 2>/dev/null || true)"
+    active_state="$(systemctl is-active sddm.service 2>/dev/null || true)"
     final_dm="$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)"
 
     if [[ "$final_target" != graphical.target ||
           "$enabled_state" != enabled ||
+          "$active_state" != active ||
           "$final_dm" != "$sddm_unit" ]]; then
-        printf 'SDDM boot setup did not pass verification.\n' >&2
+        printf 'SDDM setup did not pass verification.\n' >&2
         printf '  Default target: %s (expected graphical.target)\n' "${final_target:-unknown}" >&2
-        printf '  sddm.service: %s (expected enabled)\n' "${enabled_state:-unknown}" >&2
+        printf '  sddm.service enabled state: %s (expected enabled)\n' "${enabled_state:-unknown}" >&2
+        printf '  sddm.service active state: %s (expected active)\n' "${active_state:-unknown}" >&2
         printf '  display-manager.service: %s (expected %s)\n' "${final_dm:-missing}" "$sddm_unit" >&2
         if [[ "$previous_target" != graphical.target ]]; then
             sudo systemctl set-default "$previous_target" ||
@@ -66,5 +68,5 @@ cyber_sddm_enable_at_boot() {
         return 1
     fi
 
-    printf 'Verified: graphical.target is default and sddm.service is enabled.\n'
+    printf 'Verified: graphical.target is default; SDDM is enabled and active.\n'
 }
