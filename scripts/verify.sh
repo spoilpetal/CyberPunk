@@ -243,6 +243,12 @@ else
     bad 'SDDM opt-in choice tests'
 fi
 
+if [[ -x tests/sddm-enable-test.sh ]] && bash -n tests/sddm-enable-test.sh && tests/sddm-enable-test.sh; then
+    pass 'SDDM boot enablement and rollback tests'
+else
+    bad 'SDDM boot enablement and rollback tests'
+fi
+
 for doc in README.md docs/EFFECTS.md docs/RESTORE.md docs/BUILD-DEPENDENCIES.md docs/SECURITY-REVIEW.md docs/REVIEW-REPORT.md docs/DESIGN-SYSTEM.md; do
     if [[ -s "$doc" ]]; then
         pass "Documentation: $doc"
