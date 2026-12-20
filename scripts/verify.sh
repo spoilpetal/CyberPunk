@@ -188,7 +188,7 @@ if [[ -f payload/home/.local/bin/cyberpunk-effects ]] &&
    grep -Fq 'SUPER + CTRL + down' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'SUPER + ALT + up' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'SUPER + ALT + down' payload/home/.config/hypr/hyprland.lua &&
-   grep -Fq 'effects.lua' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'effects.lua' payload/home/.config/hypr/hyprland.lua &&\n   ! grep -Fq 'backblur.lua' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'size      = 3,' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'passes    = 1,' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'vibrancy  = 0.0,' payload/home/.config/hypr/hyprland.lua &&
