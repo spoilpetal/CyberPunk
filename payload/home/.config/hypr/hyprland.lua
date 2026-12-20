@@ -313,6 +313,11 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- CyberShot area selection
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-screenshot"))
+-- CyberPunk visual controls: blur strength and whole-window transparency.
+hl.bind(mainMod .. " + CTRL + up", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects blur-up"), { repeating = true })
+hl.bind(mainMod .. " + CTRL + down", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects blur-down"), { repeating = true })
+hl.bind(mainMod .. " + ALT + up", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects opacity-up"), { repeating = true })
+hl.bind(mainMod .. " + ALT + down", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-effects opacity-down"), { repeating = true })
 -- Cyberpunk Waybar show/hide
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(home .. "/.local/bin/cyberarch-toggle-waybar"))
 -- Toggle the animated RGB window halo.
@@ -439,10 +444,10 @@ hl.window_rule({
 -- Keep software cursor rendering enabled after GPU/compositor crashes
 hl.config({ cursor = { no_hardware_cursors = 1 } })
 
--- Load BackBlur persistent opacity overrides, if configured.
-local backblurConfig = home .. "/.config/hypr/backblur.lua"
-local backblurFile = io.open(backblurConfig, "r")
-if backblurFile then
-    backblurFile:close()
-    dofile(backblurConfig)
+-- Load persistent keyboard-controlled blur and opacity overrides, if configured.
+local effectsConfig = home .. "/.config/hypr/effects.lua"
+local effectsFile = io.open(effectsConfig, "r")
+if effectsFile then
+    effectsFile:close()
+    dofile(effectsConfig)
 end
