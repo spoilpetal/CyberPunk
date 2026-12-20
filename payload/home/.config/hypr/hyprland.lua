@@ -322,8 +322,8 @@ hl.bind("CTRL + SHIFT + G", hl.dsp.exec_cmd(home .. "/.local/bin/cyberpunk-glow 
 -- Independent 5% keyboard controls for compositor blur and window opacity.
 hl.bind("SUPER + CTRL + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects blur-up"))
 hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects blur-down"))
-hl.bind("SUPER + ALT + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects opacity-up"))
-hl.bind("SUPER + ALT + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects opacity-down"))
+hl.bind("SUPER + ALT + up", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects transparency-up"))
+hl.bind("SUPER + ALT + down", hl.dsp.exec_cmd("bash " .. home .. "/.local/bin/cyberpunk-effects transparency-down"))
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
