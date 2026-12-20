@@ -180,7 +180,7 @@ else
 fi
 
 # Regression checks for percentage-based Hyprland keyboard effects, Waybar, Nano, and SDDM.
-if [[ -f payload/home/.local/bin/cyberpunk-effects ]] &&
+if [[ -f payload/home/.local/bin/cyberpunk-effects ]] && bash -n payload/home/.local/bin/cyberpunk-effects &&
    ! [[ -e payload/home/.local/bin/backblur ]] &&
    grep -Fq 'hl.config' payload/home/.local/bin/cyberpunk-effects &&
    grep -Fq 'SUPER + CTRL + up' payload/home/.config/hypr/hyprland.lua &&
