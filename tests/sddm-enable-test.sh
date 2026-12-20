@@ -22,13 +22,19 @@ case "$1" in
     get-default) cat "$MOCK_STATE/default" ;;
     set-default) printf '%s\n' "$2" > "$MOCK_STATE/default" ;;
     enable)
+        [[ "$2" == --now && "$3" == sddm.service ]] || exit 2
         [[ "${FAIL_ENABLE:-0}" != 1 ]] || exit 1
         printf 'enabled\n' > "$MOCK_STATE/enabled"
+        printf 'active\n' > "$MOCK_STATE/active"
         [[ "${MOCK_NO_ALIAS:-0}" == 1 ]] || printf 'sddm\n' > "$MOCK_STATE/alias"
         ;;
     is-enabled)
         [[ -f "$MOCK_STATE/enabled" ]] || exit 1
         cat "$MOCK_STATE/enabled"
+        ;;
+    is-active)
+        [[ -f "$MOCK_STATE/active" ]] || exit 1
+        cat "$MOCK_STATE/active"
         ;;
     *) exit 2 ;;
 esac
@@ -47,23 +53,24 @@ chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink"
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$1"; }
 reset_state() {
-    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/alias"
+    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias"
     printf '%s\n' multi-user.target > "$MOCK_STATE/default"
     unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
 }
 
 reset_state
-cyber_sddm_enable_at_boot >/dev/null || fail 'SDDM enablement should succeed'
+cyber_sddm_enable_at_boot >/dev/null || fail 'SDDM enable/start should succeed'
 [[ "$(cat "$MOCK_STATE/default")" == graphical.target ]] || fail 'Default target was not changed to graphical.target'
 [[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'SDDM unit was not enabled'
-pass 'Successful enablement verifies graphical target, enabled unit, and display-manager alias'
+[[ "$(cat "$MOCK_STATE/active")" == active ]] || fail 'SDDM was not started'
+pass 'Enable --now verifies graphical target, enabled and active unit, and display-manager alias'
 
 reset_state
 if FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
-    fail 'Failed systemctl enable was reported as success'
+    fail 'Failed systemctl enable --now was reported as success'
 fi
-[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target was not rolled back after enable failure'
-pass 'Failed enablement restores the previous default target'
+[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target was not rolled back after enable/start failure'
+pass 'Failed enable/start restores the previous default target'
 
 reset_state
 if MOCK_NO_ALIAS=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
