@@ -1,0 +1,2 @@
+# Enable Nano's packaged syntax definitions.
+include "/usr/share/nano/*.nanorc"
