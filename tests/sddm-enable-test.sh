@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$PROJECT_DIR/scripts/sddm-integration.sh"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf -- "$tmp"' EXIT
+mkdir -p "$tmp/bin" "$tmp/state"
+export MOCK_STATE="$tmp/state"
+export PATH="$tmp/bin:$PATH"
+
+cat > "$tmp/bin/sudo" <<'MOCK'
+#!/usr/bin/env bash
+exec "$@"
+MOCK
+
+cat > "$tmp/bin/systemctl" <<'MOCK'
+#!/usr/bin/env bash
+set -eu
+case "$1" in
+    get-default) cat "$MOCK_STATE/default" ;;
+    set-default) printf '%s\n' "$2" > "$MOCK_STATE/default" ;;
+    enable)
+        [[ "${FAIL_ENABLE:-0}" != 1 ]] || exit 1
+        printf 'enabled\n' > "$MOCK_STATE/enabled"
+        [[ "${MOCK_NO_ALIAS:-0}" == 1 ]] || printf 'sddm\n' > "$MOCK_STATE/alias"
+        ;;
+    is-enabled)
+        [[ -f "$MOCK_STATE/enabled" ]] || exit 1
+        cat "$MOCK_STATE/enabled"
+        ;;
+    *) exit 2 ;;
+esac
+MOCK
+
+cat > "$tmp/bin/readlink" <<'MOCK'
+#!/usr/bin/env bash
+if [[ "${MOCK_OTHER_DM:-0}" == 1 ]]; then
+    printf '%s\n' /usr/lib/systemd/system/gdm.service
+elif [[ -f "$MOCK_STATE/alias" ]]; then
+    printf '%s\n' /usr/lib/systemd/system/sddm.service
+fi
+MOCK
+
+chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink"
+fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
+pass() { printf 'PASS: %s\n' "$1"; }
+reset_state() {
+    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/alias"
+    printf '%s\n' multi-user.target > "$MOCK_STATE/default"
+    unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
+}
+
+reset_state
+cyber_sddm_enable_at_boot >/dev/null || fail 'SDDM enablement should succeed'
+[[ "$(cat "$MOCK_STATE/default")" == graphical.target ]] || fail 'Default target was not changed to graphical.target'
+[[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'SDDM unit was not enabled'
+pass 'Successful enablement verifies graphical target, enabled unit, and display-manager alias'
+
+reset_state
+if FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
+    fail 'Failed systemctl enable was reported as success'
+fi
+[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target was not rolled back after enable failure'
+pass 'Failed enablement restores the previous default target'
+
+reset_state
+if MOCK_NO_ALIAS=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
+    fail 'Missing display-manager alias was reported as success'
+fi
+[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target was not rolled back after verification failure'
+pass 'Missing display-manager alias fails verification and restores the previous target'
+
+reset_state
+if MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
+    fail 'Existing alternate display manager was overwritten'
+fi
+[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target changed despite alternate display manager'
+pass 'Existing alternate display manager is preserved'
