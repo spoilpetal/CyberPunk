@@ -12,6 +12,10 @@ export PATH="$tmp/bin:$PATH"
 
 cat > "$tmp/bin/sudo" <<'MOCK'
 #!/usr/bin/env bash
+if [[ "${1:-}" == -v ]]; then
+    : > "$MOCK_STATE/sudo-refreshed"
+    exit 0
+fi
 exec "$@"
 MOCK
 
@@ -19,6 +23,7 @@ cat > "$tmp/bin/systemctl" <<'MOCK'
 #!/usr/bin/env bash
 set -eu
 case "$1" in
+    daemon-reload) : > "$MOCK_STATE/daemon-reloaded" ;;
     get-default) cat "$MOCK_STATE/default" ;;
     set-default) printf '%s\n' "$2" > "$MOCK_STATE/default" ;;
     enable)
@@ -63,7 +68,9 @@ cyber_sddm_enable_at_boot >/dev/null || fail 'SDDM enable/start should succeed'
 [[ "$(cat "$MOCK_STATE/default")" == graphical.target ]] || fail 'Default target was not changed to graphical.target'
 [[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'SDDM unit was not enabled'
 [[ "$(cat "$MOCK_STATE/active")" == active ]] || fail 'SDDM was not started'
-pass 'Enable --now verifies graphical target, enabled and active unit, and display-manager alias'
+[[ -f "$MOCK_STATE/sudo-refreshed" ]] || fail 'Sudo authorization was not refreshed before SDDM setup'
+[[ -f "$MOCK_STATE/daemon-reloaded" ]] || fail 'systemd unit definitions were not reloaded before SDDM setup'
+pass 'Enable --now verifies graphical target, enabled and active unit, and display-manager alias; sudo and unit cache are refreshed'
 
 reset_state
 if FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
