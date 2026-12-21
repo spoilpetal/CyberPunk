@@ -19,20 +19,41 @@ cyber_sddm_enable_at_boot() {
     local sddm_unit="/usr/lib/systemd/system/sddm.service"
     local display_manager_alias="${CYBER_SDDM_DISPLAY_MANAGER_ALIAS:-/etc/systemd/system/display-manager.service}"
 
-    current_dm="$(readlink -f "$display_manager_alias" 2>/dev/null || true)"
-    if [[ -n "$current_dm" && "$current_dm" != "$sddm_unit" ]]; then
-        # Only switch a conventional systemd service unit. Refuse unexpected
-        # targets rather than disabling an arbitrary unit or file.
-        case "$current_dm" in
+    # Inspect the alias itself before resolving it. A regular file, dangling
+    # symlink, or custom target must never be mistaken for a packaged DM unit.
+    if [[ -e "$display_manager_alias" || -L "$display_manager_alias" ]]; then
+        if [[ ! -L "$display_manager_alias" ]]; then
+            printf 'The display-manager entry exists but is not a symlink: %s; refusing an unsafe switch.\n' "$display_manager_alias" >&2
+            return 1
+        fi
+
+        local previous_dm_id fragment_path
+        previous_dm_id="$(systemctl show --property=Id --value display-manager.service 2>/dev/null || true)"
+        fragment_path="$(systemctl show --property=FragmentPath --value display-manager.service 2>/dev/null || true)"
+
+        if [[ ! "$previous_dm_id" =~ ^[A-Za-z0-9_.@-]+\.service$ || -z "$fragment_path" ]]; then
+            printf 'Could not identify a valid systemd service behind %s (unit=%s, fragment=%s); refusing an unsafe switch.\n' \
+                "$display_manager_alias" "\${previous_dm_id:-unknown}" "\${fragment_path:-unknown}" >&2
+            return 1
+        fi
+
+        case "$fragment_path" in
             /usr/lib/systemd/system/*.service|/lib/systemd/system/*.service)
-                previous_dm_unit="${current_dm##*/}"
+                previous_dm_unit="$previous_dm_id"
+                current_dm="$fragment_path"
                 ;;
             *)
-                printf 'The selected display manager target is unexpected (%s); refusing an unsafe switch.\n' "$current_dm" >&2
+                printf 'The selected display manager is not a packaged system service (unit=%s, fragment=%s); refusing an unsafe switch.\n' \
+                    "$previous_dm_id" "$fragment_path" >&2
                 return 1
                 ;;
         esac
-        printf 'Switching display manager from %s to SDDM.\n' "$previous_dm_unit"
+
+        if [[ "$previous_dm_unit" == sddm.service ]]; then
+            previous_dm_unit=''
+        else
+            printf 'Switching display manager from %s to SDDM.\n' "$previous_dm_unit"
+        fi
     fi
 
     previous_target="$(systemctl get-default 2>/dev/null || true)"
