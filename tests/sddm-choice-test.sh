@@ -17,3 +17,12 @@ pass 'SDDM theme is explicitly selected in the installed SDDM config'
 
 grep -Fq 'cyber_sddm_apply_boot_choice' "$PROJECT_DIR/scripts/install.sh" || fail 'Installer does not apply the captured SDDM choice after deployment'
 pass 'Installer is wired to apply the captured SDDM choice after deployment'
+
+# The activation step must run after deployment/cleanup and before success is reported.
+deploy_line="$(grep -nFx 'DEPLOY_STARTED=0' "$PROJECT_DIR/scripts/install.sh" | tail -1 | cut -d: -f1)"
+sddm_line="$(grep -nFx 'cyber_sddm_apply_boot_choice ||' "$PROJECT_DIR/scripts/install.sh" | cut -d: -f1)"
+success_line="$(grep -nFx "printf '\\nInstallation finished successfully.\\n'" "$PROJECT_DIR/scripts/install.sh" | cut -d: -f1)"
+[[ -n "$deploy_line" && -n "$sddm_line" && -n "$success_line" ]] || fail 'Installer finalization sequence is incomplete'
+(( deploy_line < sddm_line && sddm_line < success_line )) || fail 'SDDM is not applied after deployment and before installation success'
+grep -Fq 'Final installation step: applying the SDDM choice now...' "$PROJECT_DIR/scripts/install.sh" || fail 'Immediate post-install SDDM activation message is missing'
+pass 'Installer applies and verifies the SDDM choice after deployment, before reporting success'
