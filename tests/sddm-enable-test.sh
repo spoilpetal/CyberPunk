@@ -26,7 +26,16 @@ case "$1" in
     daemon-reload) : > "$MOCK_STATE/daemon-reloaded" ;;
     get-default) cat "$MOCK_STATE/default" ;;
     set-default) printf '%s\n' "$2" > "$MOCK_STATE/default" ;;
+    disable)
+        [[ "$2" == --now && "$3" == gdm.service ]] || exit 2
+        : > "$MOCK_STATE/old-disabled"
+        ;;
     enable)
+        if [[ "$2" == --now && "$3" == gdm.service ]]; then
+            : > "$MOCK_STATE/old-restored"
+            rm -f "$MOCK_STATE/old-disabled"
+            exit 0
+        fi
         [[ "$2" == --now && "$3" == sddm.service ]] || exit 2
         [[ "${FAIL_ENABLE:-0}" != 1 ]] || exit 1
         printf 'enabled\n' > "$MOCK_STATE/enabled"
@@ -52,7 +61,7 @@ MOCK
 
 cat > "$tmp/bin/readlink" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "${MOCK_OTHER_DM:-0}" == 1 ]]; then
+if [[ "${MOCK_OTHER_DM:-0}" == 1 && ! -f "$MOCK_STATE/old-disabled" ]]; then
     printf '%s\n' /usr/lib/systemd/system/gdm.service
 elif [[ -f "$MOCK_STATE/alias" ]]; then
     printf '%s\n' /usr/lib/systemd/system/sddm.service
@@ -63,7 +72,7 @@ chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink" "$tmp/bin/jour
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$1"; }
 reset_state() {
-    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded"
+    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded" "$MOCK_STATE/old-disabled" "$MOCK_STATE/old-restored"
     printf '%s\n' multi-user.target > "$MOCK_STATE/default"
     unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
 }
@@ -92,11 +101,11 @@ fi
 pass 'Missing display-manager alias fails verification and restores the previous target'
 
 reset_state
-if MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
-    fail 'Existing alternate display manager was overwritten'
-fi
-[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target changed despite alternate display manager'
-pass 'Existing alternate display manager is preserved'
+MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display manager should be switched to SDDM'
+[[ -f "$MOCK_STATE/old-disabled" ]] || fail 'Previous display manager was not stopped and disabled'
+[[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'SDDM was not enabled after switching display managers'
+[[ "$(cat "$MOCK_STATE/active")" == active ]] || fail 'SDDM was not started after switching display managers'
+pass 'Existing GDM is stopped/disabled before SDDM is enabled and started'
 
 printf '\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Default SDDM prompt should be accepted'
 [[ "$CYBER_SDDM_BOOT_ENABLE" == 1 ]] || fail 'Pressing Enter should enable SDDM by default'
