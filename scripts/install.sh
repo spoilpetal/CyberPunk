@@ -701,8 +701,10 @@ DEPLOY_STARTED=0
 cleanup_bashrc_stage || fail 'Could not clean temporary Bash staging files.'
 rm -f -- "$MARKER" || fail 'Could not remove completed installation marker.'
 
+printf '\nFinal installation step: applying the SDDM choice now...\n'
 cyber_sddm_apply_boot_choice ||
     fail 'Automatic SDDM setup failed. Desktop files are installed, but SDDM was not verified; see diagnostics above.'
+printf 'SDDM choice applied and verified.\n'
 
 printf '\nInstallation finished successfully.\n'
 printf 'Backup location: %s\n' "$BACKUP_ROOT"
