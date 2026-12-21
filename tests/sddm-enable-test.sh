@@ -33,8 +33,8 @@ case "$1" in
     show)
         [[ "${MOCK_OTHER_DM:-0}" == 1 ]] || exit 1
         case "$2" in
-            --property=Id) printf 'gdm.service\\n' ;;
-            --property=FragmentPath) printf '/usr/lib/systemd/system/gdm.service\\n' ;;
+            --property=Id) printf 'gdm.service\n' ;;
+            --property=FragmentPath) printf '/usr/lib/systemd/system/gdm.service\n' ;;
             *) exit 2 ;;
         esac
         ;;
