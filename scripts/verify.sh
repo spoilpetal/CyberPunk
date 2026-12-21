@@ -235,7 +235,7 @@ else
     bad 'RGB glow is not restored after Hyprland config reload'
 fi
 
-if grep -Fq 'sudo systemctl enable --now sddm.service' scripts/sddm-integration.sh &&
+if grep -Fq 'sudo systemctl enable --force --now sddm.service' scripts/sddm-integration.sh &&
    grep -Fq 'sudo -v' scripts/sddm-integration.sh &&
    grep -Fq 'sudo systemctl daemon-reload' scripts/sddm-integration.sh &&
    grep -Fq "Automatic SDDM setup failed." scripts/install.sh; then

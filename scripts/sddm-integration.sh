@@ -104,7 +104,7 @@ cyber_sddm_enable_at_boot() {
     fi
 
     # Enable boot startup and start the greeter in one explicit systemd action.
-    if ! sudo systemctl enable --now sddm.service; then
+    if ! sudo systemctl enable --force --now sddm.service; then
         printf 'systemctl could not enable and start sddm.service. Recent diagnostics follow.\n' >&2
         sudo systemctl --no-pager --full status sddm.service >&2 || true
         sudo journalctl -b -u sddm.service --no-pager -n 30 >&2 || true

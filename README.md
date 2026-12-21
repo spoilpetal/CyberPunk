@@ -174,7 +174,7 @@ During installation:
 - CyberPunk configuration files are deployed.
 - The installer asks whether to enable and start SDDM. **The default is Yes**; press Enter to enable it automatically, or enter `n` to leave the current display-manager state unchanged.
 
-With the default choice, the installer sets the systemd default target to `graphical.target`, enables `sddm.service` for future boots, and starts it immediately. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. It will not replace another selected display manager; if one is already configured, the installer reports the conflict rather than silently switching it. If enabling SDDM fails, the installer reports the service status and recent journal diagnostics.
+With the default choice, the installer sets the systemd default target to `graphical.target`, enables `sddm.service` for future boots, and starts it immediately. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. If another conventional systemd display manager is selected, the installer stops and disables it, then uses systemd's `--force` option to assign `display-manager.service` to SDDM. This switch occurs only after you explicitly accept the default Yes choice; choose `n` to leave the existing display-manager state unchanged. Unexpected alias targets are rejected rather than overwritten. If enabling SDDM fails, the installer reports the service status and recent journal diagnostics.
 
 After reboot, if the themed greeter does not appear, inspect the active display manager:
 
