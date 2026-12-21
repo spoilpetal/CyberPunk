@@ -91,14 +91,14 @@ cyber_sddm_enable_at_boot() {
 cyber_sddm_apply_boot_choice() {
     case "${CYBER_SDDM_BOOT_ENABLE:-}" in
         1)
-            printf 'SDDM choice: enabling at boot and starting the greeter now.\\n'
+            printf 'SDDM choice: enabling at boot and starting the greeter now.\n'
             cyber_sddm_enable_at_boot
             ;;
         0)
-            printf 'SDDM boot enablement was declined; its current service state was left unchanged.\\n'
+            printf 'SDDM boot enablement was declined; its current service state was left unchanged.\n'
             ;;
         *)
-            printf 'SDDM choice is missing or invalid; refusing to guess.\\n' >&2
+            printf 'SDDM choice is missing or invalid; refusing to guess.\n' >&2
             return 1
             ;;
     esac
