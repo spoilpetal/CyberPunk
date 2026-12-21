@@ -86,7 +86,6 @@ fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$1"; }
 reset_state() {
     rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded" "$MOCK_STATE/old-disabled" "$MOCK_STATE/old-restored" "$MOCK_STATE/alias-removed" "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"
-    if [[ "${MOCK_OTHER_DM:-0}" == 1 ]]; then ln -s /usr/lib/systemd/system/gdm.service "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"; fi
     printf '%s\n' multi-user.target > "$MOCK_STATE/default"
     unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
 }
