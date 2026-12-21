@@ -228,6 +228,22 @@ else
     bad 'Animated RGB window glow control tests'
 fi
 
+if grep -Fq 'hl.on("config.reloaded"' payload/home/.config/hypr/hyprland.lua &&
+   grep -Fq 'cyberpunk-glow apply-saved' payload/home/.config/hypr/hyprland.lua; then
+    pass 'Saved RGB glow preset is restored after every Hyprland config reload'
+else
+    bad 'RGB glow is not restored after Hyprland config reload'
+fi
+
+if grep -Fq 'sudo systemctl enable --now sddm.service' scripts/sddm-integration.sh &&
+   grep -Fq 'sudo -v' scripts/sddm-integration.sh &&
+   grep -Fq 'sudo systemctl daemon-reload' scripts/sddm-integration.sh &&
+   grep -Fq "Automatic SDDM setup failed." scripts/install.sh; then
+    pass 'Installer refreshes sudo/systemd and fails visibly if automatic SDDM setup fails'
+else
+    bad 'Automatic SDDM setup is not enforced and diagnosed by the installer'
+fi
+
 if grep -Fq 'glow = {' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'leaf = "shadowangle"' payload/home/.config/hypr/hyprland.lua &&
    grep -Fq 'leaf = "glowangle"' payload/home/.config/hypr/hyprland.lua &&

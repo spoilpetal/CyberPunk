@@ -30,6 +30,17 @@ cyber_sddm_enable_at_boot() {
         return 1
     }
 
+    # Package installation can outlast sudo's credential timestamp.
+    # Refresh authorization and systemd's unit cache immediately before setup.
+    sudo -v || {
+        printf 'Could not refresh sudo authorization for SDDM setup.\n' >&2
+        return 1
+    }
+    sudo systemctl daemon-reload || {
+        printf 'systemd could not reload its unit definitions.\n' >&2
+        return 1
+    }
+
     if [[ "$previous_target" != graphical.target ]]; then
         sudo systemctl set-default graphical.target || {
             printf 'Could not set graphical.target. SDDM was not enabled.\n' >&2
@@ -37,9 +48,11 @@ cyber_sddm_enable_at_boot() {
         }
     fi
 
-    # Enable boot startup and launch the greeter now, avoiding a separate manual command.
+    # Enable boot startup and start the greeter in one explicit systemd action.
     if ! sudo systemctl enable --now sddm.service; then
-        printf 'systemctl could not enable and start sddm.service.\n' >&2
+        printf 'systemctl could not enable and start sddm.service. Recent diagnostics follow.\n' >&2
+        sudo systemctl --no-pager --full status sddm.service >&2 || true
+        sudo journalctl -b -u sddm.service --no-pager -n 30 >&2 || true
         if [[ "$previous_target" != graphical.target ]]; then
             sudo systemctl set-default "$previous_target" ||
                 printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
@@ -56,11 +69,13 @@ cyber_sddm_enable_at_boot() {
           "$enabled_state" != enabled ||
           "$active_state" != active ||
           "$final_dm" != "$sddm_unit" ]]; then
-        printf 'SDDM setup did not pass verification.\n' >&2
+        printf 'SDDM setup did not pass verification. Observed state and diagnostics follow.\n' >&2
         printf '  Default target: %s (expected graphical.target)\n' "${final_target:-unknown}" >&2
         printf '  sddm.service enabled state: %s (expected enabled)\n' "${enabled_state:-unknown}" >&2
         printf '  sddm.service active state: %s (expected active)\n' "${active_state:-unknown}" >&2
         printf '  display-manager.service: %s (expected %s)\n' "${final_dm:-missing}" "$sddm_unit" >&2
+        sudo systemctl --no-pager --full status sddm.service >&2 || true
+        sudo journalctl -b -u sddm.service --no-pager -n 30 >&2 || true
         if [[ "$previous_target" != graphical.target ]]; then
             sudo systemctl set-default "$previous_target" ||
                 printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
