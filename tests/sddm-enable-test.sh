@@ -115,7 +115,7 @@ fi
 pass 'Missing display-manager alias fails verification and restores the previous target'
 
 reset_state
-MOCK_OTHER_DM=1
+export MOCK_OTHER_DM=1
 ln -s /usr/lib/systemd/system/gdm.service "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"
 cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display manager should be switched to SDDM'
 [[ -f "$MOCK_STATE/old-disabled" ]] || fail 'Previous display manager was not stopped and disabled'
