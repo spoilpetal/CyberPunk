@@ -17,7 +17,7 @@ if [[ "${1:-}" == -v ]]; then
     : > "$MOCK_STATE/sudo-refreshed"
     exit 0
 fi
-if [[ "${1:-}" == rm && "${2:-}" == -f && "${4:-}" == /etc/systemd/system/display-manager.service ]]; then
+if [[ "${1:-}" == rm && "${2:-}" == -f && "${4:-}" == "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS" ]]; then
     : > "$MOCK_STATE/alias-removed"
     exit 0
 fi
