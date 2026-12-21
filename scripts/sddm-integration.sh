@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Interactive, opt-in SDDM setup. A Yes choice enables SDDM at boot and starts it now.
+# Interactive SDDM setup. The default Yes choice enables SDDM at boot and starts it now.
 cyber_sddm_prompt_boot_enable() {
     local answer
     if ! read -r -p 'Enable and start SDDM? [Y/n]: ' answer; then
