@@ -98,8 +98,8 @@ fi
 [[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target changed despite alternate display manager'
 pass 'Existing alternate display manager is preserved'
 
-printf '\\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Default SDDM prompt should be accepted'
+printf '\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Default SDDM prompt should be accepted'
 [[ "$CYBER_SDDM_BOOT_ENABLE" == 1 ]] || fail 'Pressing Enter should enable SDDM by default'
-printf 'n\\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Declining SDDM should be accepted'
+printf 'n\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Declining SDDM should be accepted'
 [[ "$CYBER_SDDM_BOOT_ENABLE" == 0 ]] || fail 'Answering n should leave SDDM disabled'
 pass 'SDDM prompt enables by default and still supports an explicit opt-out'
