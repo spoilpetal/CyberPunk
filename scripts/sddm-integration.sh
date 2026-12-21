@@ -33,7 +33,7 @@ cyber_sddm_enable_at_boot() {
 
         if [[ ! "$previous_dm_id" =~ ^[A-Za-z0-9_.@-]+\.service$ || -z "$fragment_path" ]]; then
             printf 'Could not identify a valid systemd service behind %s (unit=%s, fragment=%s); refusing an unsafe switch.\n' \
-                "$display_manager_alias" "\${previous_dm_id:-unknown}" "\${fragment_path:-unknown}" >&2
+                "$display_manager_alias" "${previous_dm_id:-unknown}" "${fragment_path:-unknown}" >&2
             return 1
         fi
 
