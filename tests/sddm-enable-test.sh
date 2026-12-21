@@ -16,6 +16,10 @@ if [[ "${1:-}" == -v ]]; then
     : > "$MOCK_STATE/sudo-refreshed"
     exit 0
 fi
+if [[ "${1:-}" == rm && "${2:-}" == -f && "${4:-}" == /etc/systemd/system/display-manager.service ]]; then
+    : > "$MOCK_STATE/alias-removed"
+    exit 0
+fi
 exec "$@"
 MOCK
 
@@ -33,7 +37,7 @@ case "$1" in
     enable)
         if [[ "$2" == --now && "$3" == gdm.service ]]; then
             : > "$MOCK_STATE/old-restored"
-            rm -f "$MOCK_STATE/old-disabled"
+            rm -f "$MOCK_STATE/old-disabled" "$MOCK_STATE/alias-removed"
             exit 0
         fi
         [[ "$2" == --now && "$3" == sddm.service ]] || exit 2
@@ -72,7 +76,7 @@ chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink" "$tmp/bin/jour
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$1"; }
 reset_state() {
-    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded" "$MOCK_STATE/old-disabled" "$MOCK_STATE/old-restored"
+    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded" "$MOCK_STATE/old-disabled" "$MOCK_STATE/old-restored" "$MOCK_STATE/alias-removed"
     printf '%s\n' multi-user.target > "$MOCK_STATE/default"
     unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
 }
@@ -103,6 +107,7 @@ pass 'Missing display-manager alias fails verification and restores the previous
 reset_state
 MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display manager should be switched to SDDM'
 [[ -f "$MOCK_STATE/old-disabled" ]] || fail 'Previous display manager was not stopped and disabled'
+[[ -f "$MOCK_STATE/alias-removed" ]] || fail 'Stale display-manager alias was not explicitly removed'
 [[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'SDDM was not enabled after switching display managers'
 [[ "$(cat "$MOCK_STATE/active")" == active ]] || fail 'SDDM was not started after switching display managers'
 pass 'Existing GDM is stopped/disabled before SDDM is enabled and started'
