@@ -36,9 +36,6 @@ The following screenshots show CyberPunk running on the developer's Arch Linux s
 
 ![CyberPunk SDDM Login Screen](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/sddm_login.png)
 
-### Main desktop
-
-![CyberPunk Main Desktop](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/main_desktop.png)
 
 ### Application launcher
 
@@ -48,9 +45,9 @@ The following screenshots show CyberPunk running on the developer's Arch Linux s
 
 ![Terminal with neochange and Neofetch](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/terminal+neochange+neofetch.png)
 
-### Dynamic wallpaper and Waybar theme
+### RGB mode
 
-![Changewall dynamic wallpaper and Waybar theme](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/theme+waybar+colors_change_with_changewall.png)
+![RGB mode](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/terminal_with_rgb_shadow.png)
 
 Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/CyberShot). Images are hosted separately in [Picture_Vault](https://github.com/spoilpetal/Picture_Vault), keeping this repository lightweight.
 
@@ -116,16 +113,6 @@ A fresh Arch Linux installation is strongly recommended. A minimal TTY installat
 **Do not run this installer over an existing customized desktop installation that you need to preserve.** Files at managed destinations may be replaced. The installer backs up those managed files, but it does not merge arbitrary existing desktop configurations.
 
 Arch-based derivatives are not officially supported or comprehensively tested.
-
-### Lightweight virtual machine
-
-A practical starting point for a small test VM is:
-
-- 2 CPU cores
-- 3 GB RAM
-- 20 GB virtual disk
-
-Keep the guest resolution modest and avoid running several heavy applications during the first login. A VM is useful for checking installation and basic startup, but it does not represent every hardware, graphics-driver or laptop-power configuration.
 
 ### What the installer does not do
 
