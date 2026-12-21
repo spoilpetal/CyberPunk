@@ -102,7 +102,7 @@ The included configuration targets Hyprland 0.55 or newer.
 The configuration is suitable for a small test VM when the guest has at least
 2 CPU cores, 3 GB RAM, and 20 GB of virtual disk space. Keep the VM display
 resolution modest, avoid running multiple browsers/heavy applications during
-the first login, and leave SDDM disabled until the Hyprland session has been
+the first login, and choose No at the SDDM prompt if the Hyprland session has not yet been
 verified. The installer does not create partitions or resize the virtual disk.
 
 The package list is maintained in:
@@ -172,11 +172,9 @@ During installation:
 - Required packages are installed through Pacman.
 - Existing managed files are backed up.
 - CyberPunk configuration files are deployed.
-- The installer may ask whether to enable SDDM at boot.
+- The installer asks whether to enable and start SDDM. **The default is Yes**; press Enter to enable it automatically, or enter `n` to leave the current display-manager state unchanged.
 
-**SDDM is not enabled automatically.**
-
-If you choose Yes, the installer sets the systemd default target to `graphical.target` and enables `sddm.service` for future boots. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. It does not start or restart the current graphical session, and it does not disable another display manager. If enabling SDDM fails, the installer attempts to restore the previous default target.
+With the default choice, the installer sets the systemd default target to `graphical.target`, enables `sddm.service` for future boots, and starts it immediately. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. It will not replace another selected display manager; if one is already configured, the installer reports the conflict rather than silently switching it. If enabling SDDM fails, the installer reports the service status and recent journal diagnostics.
 
 After reboot, if the themed greeter does not appear, inspect the active display manager:
 
