@@ -3,13 +3,13 @@
 # Interactive, opt-in SDDM setup. A Yes choice enables SDDM at boot and starts it now.
 cyber_sddm_prompt_boot_enable() {
     local answer
-    if ! read -r -p 'Enable and start SDDM? [y/N]: ' answer; then
+    if ! read -r -p 'Enable and start SDDM? [Y/n]: ' answer; then
         printf 'No answer received for the SDDM choice.\n' >&2
         return 1
     fi
     case "${answer,,}" in
-        y|yes) CYBER_SDDM_BOOT_ENABLE=1 ;;
-        n|no|'') CYBER_SDDM_BOOT_ENABLE=0 ;;
+        y|yes|'') CYBER_SDDM_BOOT_ENABLE=1 ;;
+        n|no) CYBER_SDDM_BOOT_ENABLE=0 ;;
         *) printf 'Invalid SDDM choice. Enter y/yes or n/no. No changes made.\n' >&2; return 1 ;;
     esac
 }
