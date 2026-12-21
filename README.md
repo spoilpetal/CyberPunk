@@ -1,52 +1,46 @@
-
 <h1 align="center">CyberPunk <sub>Beta</sub></h1>
 
-A curated Arch Linux desktop configuration installer that deploys the CyberPunk desktop environment and its associated tools.
+<p align="center">
+  A curated Arch Linux desktop installer for a red / yellow / black Night City-inspired Hyprland environment.
+</p>
 
-**Status:** Beta Release
+**Status:** Beta · **Platform:** Arch Linux x86_64 · **Session:** Hyprland (Lua configuration)
 
-CyberPunk automates the setup of a customized desktop environment built around Hyprland, Waybar, Wofi, Dunst, Kitty, GTK themes, icons, cursors, wallpapers, XDG portals, and an SDDM login theme.
+CyberPunk deploys an opinionated desktop setup built around Hyprland, Waybar, Wofi, Dunst, Kitty, Dolphin, GTK integration, wallpaper and color tools, custom fonts and icons, XDG portals, and the Night City SDDM greeter. It also includes keyboard-driven compositor effects, desktop customization commands, installation backups, and file-level recovery.
 
 ---
 
-## ⚠️ Important Installation Notice
+## Contents
 
-> **This installer is intended ONLY for a fresh Arch Linux installation.**
-
-The recommended starting point is:
-
-- A fresh Arch Linux installation using a pure TTY environment, or
-- A fresh Arch Linux installation with a minimal Hyprland setup.
-
-**Do not run this installer on an existing, customized desktop installation.**
-
-The installer installs Hyprland and its associated desktop components, then deploys CyberPunk configuration files to their designated system and user locations. Existing files at those managed destinations may be replaced.
-
-Although the installer creates backups of managed files, those backups do not make it suitable for preserving an existing customized desktop environment.
-
-### Supported system
-
-- Arch Linux x86_64.
-- Fresh installation recommended.
-- Other Arch-based distributions and derivatives have not been tested and are not officially supported.
-
-This project is a desktop configuration installer, **not an operating system installer**. It does not partition disks, format drives, install a bootloader, or reinstall Arch Linux.
+- [Screenshots](#screenshots)
+- [What CyberPunk installs](#what-cyberpunk-installs)
+- [Requirements and compatibility](#requirements-and-compatibility)
+- [Installation](#installation)
+- [Desktop controls](#desktop-controls)
+- [Included commands](#included-commands)
+- [Backups and recovery](#backups-and-recovery)
+- [Validation and testing](#validation-and-testing)
+- [Package sources and rebuild notes](#package-sources-and-rebuild-notes)
+- [Project layout](#project-layout)
+- [Related Cyber projects](#related-cyber-projects)
+- [Limitations and disclaimer](#limitations-and-disclaimer)
+- [License](#license)
 
 ---
 
 ## Screenshots
 
-The following screenshots show CyberPunk running on the developer's own Arch Linux system.
+The following screenshots show CyberPunk running on the developer's Arch Linux system.
 
-### SDDM Login Screen
+### SDDM login screen
 
 ![CyberPunk SDDM Login Screen](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/sddm_login.png)
 
-### Main Desktop
+### Main desktop
 
 ![CyberPunk Main Desktop](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/main_desktop.png)
 
-### Application Launcher
+### Application launcher
 
 ![Wofi Application Launcher](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/woffi-application_launcher.png)
 
@@ -54,340 +48,269 @@ The following screenshots show CyberPunk running on the developer's own Arch Lin
 
 ![Terminal with neochange and Neofetch](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/terminal+neochange+neofetch.png)
 
-### Dynamic Wallpaper and Waybar Theme
+### Dynamic wallpaper and Waybar theme
 
 ![Changewall dynamic wallpaper and Waybar theme](https://raw.githubusercontent.com/spoilpetal/Picture_Vault/main/CyberPunk/theme+waybar+colors_change_with_changewall.png)
 
-Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/CyberShot).
+Screenshots were captured using [CyberShot](https://github.com/zaynkhan100110/CyberShot). Images are hosted separately in [Picture_Vault](https://github.com/spoilpetal/Picture_Vault), keeping this repository lightweight.
 
 ---
 
-## Features
+## What CyberPunk installs
 
-- Automated Hyprland desktop environment setup.
-- Waybar configuration and styling.
-- Wofi application launcher.
-- Dunst notification daemon configuration.
-- Kitty terminal configuration.
-- GTK themes, icons, and cursor themes.
-- Wallpaper configuration.
-- Dynamic wallpaper and Waybar color customization through `changewall`.
-- Neofetch artwork customization through `neochange`.
-- XDG desktop portal configuration.
-- SDDM login screen theme deployment and explicit active-theme selection.
-- Percentage-based Hyprland blur and opacity keyboard controls.
+CyberPunk is a desktop configuration and deployment project, not an operating-system installer.
+
+| Component | Purpose |
+|---|---|
+| Hyprland | Wayland compositor and window management |
+| Waybar | Status bar, workspaces and system information |
+| Wofi | Application launcher |
+| Dunst | Desktop notifications |
+| Kitty | Terminal emulator |
+| Dolphin | File manager |
+| SDDM | Login manager with the night-city-blackwall theme |
+| Wallust | Wallpaper-derived color generation |
+| awww | Wallpaper display |
+| GTK integration | GTK theme, icons, cursor and file chooser support |
+| XDG portals | GTK file chooser plus Hyprland screenshot and screencast integration |
+| PipeWire / WirePlumber | Audio services |
+| Neofetch + Chafa | Terminal system information and image display |
+| Nano | Syntax-highlighted terminal text editing |
+
+The supplied desktop configuration uses Hyprland's Lua configuration interface (Hyprland 0.55 or newer). The visual design uses a dark base with CyberPunk red, yellow and cyan accents, animated gradient borders and optional RGB window glow.
+
+### Included desktop features
+
+- Curated Hyprland Lua configuration and keybindings.
+- Waybar and Wofi styling, with wallpaper-aware background and foreground colors while retaining the fixed CyberPunk accent palette.
+- Dunst notification configuration and Kitty terminal styling.
+- GTK theme, icon and cursor deployment.
+- Wallpaper selection and randomized wallpaper support.
+- Wallpaper-driven Wallust color updates.
+- Neofetch artwork replacement using Chafa.
+- Animated RGB window shadow and inner-glow presets.
+- Independent keyboard controls for compositor blur and window opacity.
+- Waybar opacity and layer-blur controls.
+- SDDM theme deployment, metadata checks and active-theme selection.
+- Qt 5 and Qt 6 runtime packages required by the supplied SDDM theme.
 - Nano syntax highlighting.
-- Package installation through Pacman.
-- Managed file backups before deployment.
-- Installation planning mode.
-- Installation recovery support.
-- Deployment and restoration tracking.
+- Managed .bashrc prompt and PATH integration.
+- Checksummed bundled package installation.
+- Timestamped backups, deployment records and guarded file restoration.
 
 ---
 
-## Requirements
+## Requirements and compatibility
 
-Before running the installer, make sure you have:
+### Supported system
 
-- A fresh Arch Linux x86_64 installation.
-- A normal user account with `sudo` privileges.
+- Arch Linux, x86_64.
+- A normal user account with working sudo privileges.
 - An active internet connection.
-- Standard Arch Linux command-line utilities.
-- Sufficient disk space for the desktop components and dependencies.
+- A working Pacman configuration and access to configured Arch repositories.
+- Hyprland 0.55 or newer for the supplied Lua configuration.
+- Enough free disk space for desktop packages, bundled packages and backups.
 
-The included configuration targets Hyprland 0.55 or newer.
+A fresh Arch Linux installation is strongly recommended. A minimal TTY installation is the cleanest starting point. A minimal Hyprland installation may also be used, but the installer deploys its own managed desktop configuration.
 
-### Lightweight VM profile
+**Do not run this installer over an existing customized desktop installation that you need to preserve.** Files at managed destinations may be replaced. The installer backs up those managed files, but it does not merge arbitrary existing desktop configurations.
 
-The configuration is suitable for a small test VM when the guest has at least
-2 CPU cores, 3 GB RAM, and 20 GB of virtual disk space. Keep the VM display
-resolution modest, avoid running multiple browsers/heavy applications during
-the first login, and choose No at the SDDM prompt if the Hyprland session has not yet been
-verified. The installer does not create partitions or resize the virtual disk.
+Arch-based derivatives are not officially supported or comprehensively tested.
 
-The package list is maintained in:
+### Lightweight virtual machine
 
-```text
-packages/official.txt
-```
+A practical starting point for a small test VM is:
 
-Bundled dependencies are stored in:
+- 2 CPU cores
+- 3 GB RAM
+- 20 GB virtual disk
 
-```text
-dist/dependencies/
-```
+Keep the guest resolution modest and avoid running several heavy applications during the first login. A VM is useful for checking installation and basic startup, but it does not represent every hardware, graphics-driver or laptop-power configuration.
 
-The included XDG portal configuration covers GTK file chooser integration and Hyprland screenshot/screencast functionality.
+### What the installer does not do
+
+CyberPunk does not:
+
+- Partition or format disks.
+- Install Arch Linux or create an operating-system image.
+- Install or configure a bootloader.
+- Migrate an existing desktop configuration.
+- Back up the user's entire home directory.
+- Reverse Pacman package transactions during file recovery.
 
 ---
 
 ## Installation
 
-### 1. Clone the repository
+### 1. Start from Arch Linux
 
-```bash
+Boot into the installed Arch Linux system and log in as the normal user who will use the desktop. Make sure that account can use sudo.
+
+### 2. Clone the repository
+
+~~~bash
 git clone https://github.com/spoilpetal/CyberPunk.git
 cd CyberPunk
-```
+~~~
 
-### 2. Verify the installation files
+### 3. Verify the repository payload
 
-```bash
+~~~bash
 ./scripts/verify.sh
-```
+~~~
 
-### 3. Review the installation plan
+This checks the installer and payload structure, shell-script syntax, package-manifest consistency, bundled dependency checksums, selected configuration integrations and available regression tests. Review any failure before continuing.
 
-The installer uses planning mode by default. This does not apply system changes.
+### 4. Review the installation plan
 
-```bash
+The installer defaults to planning mode. Planning does not install packages or deploy files.
+
+~~~bash
 ./scripts/install.sh --plan
-```
+~~~
 
-Review the planned operations and deployment destinations before proceeding.
+Read the output and review the deployment destinations, especially:
 
-Pay particular attention to files under:
-
-```text
+~~~text
 payload/home/
 payload/usr/
-```
+packages/
+dist/dependencies/
+~~~
 
-### 4. Apply the installation
+The installer reports the official and bundled package sets, backup location and SDDM action.
 
-```bash
+### 5. Apply the installation
+
+~~~bash
 ./scripts/install.sh --apply
-```
+~~~
 
-The installer requires the exact confirmation:
+Applying changes requires the exact confirmation:
 
-```text
+~~~text
 YES
-```
+~~~
 
-It will request the necessary privileges through `sudo`.
+The installer requests the necessary privileges through sudo. It then performs the package and deployment phases, recording installation state and progress.
 
-During installation:
+**Important:** the official package phase runs a full system upgrade using **pacman -Syu**. This can upgrade packages beyond the CyberPunk desktop dependencies. Read Pacman's proposed transaction and prompts carefully.
 
-- Required packages are installed through Pacman.
-- Existing managed files are backed up.
-- CyberPunk configuration files are deployed.
-- The installer asks whether to enable and start SDDM. **The default is Yes**; press Enter to enable it automatically, or enter `n` to leave the current display-manager state unchanged.
+### 6. Choose the SDDM action
 
-With the default choice, the installer sets the systemd default target to `graphical.target`, enables `sddm.service` for future boots, and starts it immediately. The package also installs an SDDM configuration fragment selecting `night-city-blackwall` as the active theme. If another conventional systemd display manager is selected, the installer stops and disables it, then uses systemd's `--force` option to assign `display-manager.service` to SDDM. This switch occurs only after you explicitly accept the default Yes choice; choose `n` to leave the existing display-manager state unchanged. Unexpected alias targets are rejected rather than overwritten. If enabling SDDM fails, the installer reports the service status and recent journal diagnostics.
+During --apply, the installer asks:
 
-After reboot, if the themed greeter does not appear, inspect the active display manager:
+~~~text
+Enable and start SDDM? [Y/n]:
+~~~
 
-```bash
-systemctl status display-manager.service
-readlink -f /etc/systemd/system/display-manager.service
-systemctl get-default
-```
+- Press **Enter**, type **y**, or type **yes** to enable SDDM at boot and start the greeter immediately. This is the default.
+- Type **n** or **no** to leave the current display-manager service state unchanged.
 
-If another greeter is already enabled, resolve that conflict deliberately before switching to SDDM. Do not enable two display managers at once.
+When Yes is selected, the installer:
 
-#### SDDM emergency recovery
+1. Sets the systemd default target to graphical.target.
+2. Identifies an existing conventional display-manager service through systemd.
+3. Stops and disables that previous display manager when a switch is required.
+4. Replaces the display-manager alias using **systemctl enable --force --now sddm.service**.
+5. Verifies that SDDM is enabled, active, selected by display-manager.service, and configured for graphical boot.
+6. Reports service status and recent journal diagnostics if activation or verification fails.
 
-If the screen goes black while SDDM starts, switch to a text console with
-`Ctrl+Alt+F3` (GNOME Boxes may expose this through its Send Key menu), log in,
-and run:
+The switch fails closed if the existing display-manager alias is a regular file, cannot be identified safely, or points to an unverified custom service. The installer does not silently overwrite an unexpected target.
 
-```bash
-sudo systemctl disable --now sddm.service
-```
+The SDDM theme is installed at:
 
-This stops SDDM and prevents it from starting at the next boot. If a text-only
-boot is needed while diagnosing the greeter, use:
+~~~text
+/usr/share/sddm/themes/night-city-blackwall
+~~~
 
-```bash
-sudo systemctl set-default multi-user.target
-```
+The managed SDDM configuration selects night-city-blackwall as the active theme.
 
-After repairing the theme/display configuration, restore the graphical boot
-target with `sudo systemctl set-default graphical.target`. Only re-enable SDDM
-after confirming that it is the intended display manager. If the TTY is also
-unavailable, use the Arch ISO/live environment to repair the installed system;
-do not repeatedly restart the failing greeter.
+### 7. Reboot
 
-### Important package note
+After installation completes, reboot the system:
 
-The installation may perform a full system upgrade through:
+~~~bash
+sudo reboot
+~~~
 
-```bash
-sudo pacman -Syu
-```
-
-Review Pacman prompts carefully before accepting package changes.
+If SDDM was enabled, the graphical login screen should appear on boot. Log in to the Hyprland session.
 
 ---
 
-## Safety and Validation
+## Desktop controls
 
-CyberPunk includes several safeguards to reduce the risk of unintended changes.
-
-### Planning mode
-
-The default installation mode is non-destructive. It displays the planned operations without applying them.
-
-```bash
-./scripts/install.sh --plan
-```
-
-### Explicit confirmation
-
-Applying changes requires:
-
-```bash
-./scripts/install.sh --apply
-```
-
-The installer also requires the exact confirmation `YES`.
-
-### Managed file backups
-
-Before replacing managed files, the installer creates backups.
-
-The backup process covers the exact deployment destinations rather than indiscriminately copying entire system directories.
-
-### Bash configuration handling
-
-The installer manages its own designated prompt block in `.bashrc`.
-
-It preserves the remaining contents of the file and backs up the original `.bashrc` before modifying it.
-
-### Configuration deployment
-
-The included Hyprland configuration is deployed to its managed destination. It is not automatically merged with an existing customized Hyprland configuration.
-
-SDDM theme assets are copied to their designated locations.
-
-### Recovery support
-
-The recovery mechanism uses installation state and deployment records to track:
-
-- Managed file destinations.
-- Backup locations.
-- File checksums.
-- Deployment progress.
-- Restoration progress.
-- Recovery conflicts.
-
-It performs conflict checks before restoration.
-
-**Keep the generated backups until you are certain that the installation is working correctly.**
-
-### Package changes
-
-File recovery does not automatically reverse Pacman package installations or system upgrades.
-
----
-
-## Testing Status
-
-CyberPunk has been successfully tested on the developer's own Arch Linux system, and the installation was confirmed to work in that environment.
-
-Additional source checks and isolated recovery and Bash integration tests have also been performed.
-
-However, the following have not been comprehensively tested:
-
-- Multiple clean Arch Linux installations.
-- Arch Linux derivatives.
-- Different hardware configurations.
-- Every graphics and input-device combination.
-- Every possible SDDM and Hyprland configuration.
-
-The previous archive passed its static verification suite and isolated mocked runtime tests. The new keyboard effects and SDDM boot-target changes still require a fresh verification run. The updated installer has **not** yet been boot-tested on the 3 GB RAM / 20 GB disk / 2-core GNOME Boxes guest. SDDM rendering and a complete login cycle must be verified on that VM before treating the greeter as proven.
-
-Successful testing on one system does not guarantee compatibility with every Arch Linux installation.
-
----
-
-## Repairing or updating an existing CyberPunk installation
-
-If CyberPunk was installed from an earlier archive, extract this updated package and
-run the installer again. It backs up the managed files before replacing them:
-
-```bash
-./scripts/verify.sh
-./scripts/install.sh --plan
-./scripts/install.sh --apply
-```
-
-Choose `YES` at the confirmation prompt. When asked whether to enable SDDM, choose
-`y` only if SDDM should be your display manager. Open a new terminal after the update
-so the `~/.local/bin` PATH addition is loaded. If upgrading from a release that shipped BackBlur, remove the obsolete command with `rm -f ~/.local/bin/backblur`. Existing display-manager conflicts must be checked before rebooting.
-
-## Customization Tools
-
-CyberPunk includes two small customization utilities.
-
-### neochange
-
-`neochange` changes the artwork displayed by Neofetch and explicitly selects the Chafa image backend in its active config.
-
-Usage:
-
-```bash
-neochange path/to/image
-```
-
-Example:
-
-```bash
-neochange ~/Pictures/my-logo.png
-```
-
-### changewall
-
-`changewall` changes the desktop wallpaper and updates the dynamic desktop and Waybar theme based on the selected wallpaper.
-
-Usage:
-
-```bash
-changewall path/to/image
-```
-
-Example:
-
-```bash
-changewall ~/Pictures/wallpaper.jpg
-```
-
-The wallpaper and theme colors are updated together to maintain a consistent desktop appearance. `changewall --random` selects one of the bundled wallpapers.
-
----
-
-### Keyboard blur and opacity controls
-
-Four shortcuts adjust Hyprland's compositor blur and whole-window opacity independently in 5% steps:
+The main modifier is **SUPER** (the Windows key).
 
 | Shortcut | Action |
 |---|---|
-| `SUPER + CTRL + ↑` | Increase background blur |
-| `SUPER + CTRL + ↓` | Decrease background blur |
-| `SUPER + ALT + ↑` | Increase transparency (more transparent) |
-| `SUPER + ALT + ↓` | Decrease transparency (less transparent) |
+| SUPER + Q | Open Kitty |
+| SUPER + E | Open Dolphin |
+| SUPER + R | Open Wofi application launcher |
+| SUPER + B | Show or hide Waybar |
+| SUPER + M | Exit the Hyprland session |
+| SUPER + SHIFT + C | Start the configured screenshot area-selection helper |
+| CTRL + SHIFT + G | Toggle animated RGB window glow |
+| SUPER + CTRL + ↑ | Increase compositor blur by 5% |
+| SUPER + CTRL + ↓ | Decrease compositor blur by 5% |
+| SUPER + ALT + ↑ | Increase transparency by reducing window opacity 5% |
+| SUPER + ALT + ↓ | Decrease transparency by increasing window opacity 5% |
 
-Both controls are clamped to 0–100%. Blur percentage maps to a Hyprland blur size from 0–20; the blur pass count remains at one to keep the effect modest on lower-powered hardware. The shipped starting blur is size 3 (15%). Transparency shortcuts adjust focused and unfocused window opacity together while retaining their relative difference.
+Standard Hyprland window, workspace, movement, fullscreen, audio and brightness bindings are also included in the Lua configuration.
 
-The settings apply immediately through Hyprland's Lua API and persist in `~/.local/state/cyberpunk/effects.state` with a managed Lua override at `~/.config/hypr/effects.lua`. There is no standalone `backblur` command.
+### Blur and opacity behavior
 
-**Opacity affects the complete window surface**, including foreground text, icons, and controls. Compositor blur samples content behind eligible translucent surfaces; it does not identify foreground pixels inside an arbitrary application.
+Blur and opacity are independent controls. The keyboard shortcuts adjust them in 5% steps and clamp values to the 0–100% range.
 
-`wayblur <0-100%>` remains available for whole-Waybar opacity and layer blur. `uniblur <0-100%>` applies a common opacity to Hyprland windows and Waybar.
+- Blur percentage maps to Hyprland blur size 0–20.
+- The shipped blur starts at size 3 (15%), with one pass and zero vibrancy.
+- At 0%, compositor blur is disabled.
+- Opacity updates focused and unfocused windows independently while preserving their relative difference.
+- Changes apply immediately and are saved across Hyprland restarts.
 
-### Animated RGB window glow
+The saved state is stored in:
 
-Hyprland's native gradient shadow and glow renderers extend the existing
-red/yellow/cyan active-border palette into a soft outer halo and a matching
-inner window glow. The shadow and glow gradients use the native
-`shadowangle` and `glowangle` animations, synchronized with the existing
-`borderangle` animation. No external compositor plugin or background polling
-loop is required.
+~~~text
+~/.local/state/cyberpunk/effects.state
+~/.config/hypr/effects.lua
+~~~
 
-The glow controls are available after installing the updated payload:
+**Important rendering limitation:** opacity affects the complete window surface, including foreground text, icons and controls. Compositor blur samples content behind eligible translucent surfaces; it cannot distinguish foreground and background pixels inside an arbitrary application.
 
-```bash
+See [docs/EFFECTS.md](docs/EFFECTS.md) for implementation details.
+
+---
+
+## Included commands
+
+The following are the user-facing commands installed under ~/.local/bin.
+
+### changewall
+
+Change the desktop wallpaper and refresh wallpaper-driven desktop colors.
+
+~~~bash
+changewall /path/to/wallpaper
+changewall --random
+~~~
+
+The selected wallpaper is applied to the desktop, and the Wallust templates update supported desktop color surfaces. --random selects from the bundled wallpaper collection.
+
+### neochange
+
+Replace the image used by Neofetch.
+
+~~~bash
+neochange /path/to/image
+~~~
+
+The command updates the configured Neofetch artwork and selects the Chafa image backend. It does not create a separate backup for every image change.
+
+### cyberpunk-glow
+
+Control the animated RGB window shadow and inner glow.
+
+~~~bash
 cyberpunk-glow status
 cyberpunk-glow low
 cyberpunk-glow medium
@@ -395,129 +318,255 @@ cyberpunk-glow high
 cyberpunk-glow off
 cyberpunk-glow on
 cyberpunk-glow toggle
-```
+~~~
 
-- `low`, `medium`, and `high` adjust the halo range and colour opacity.
-- `off` disables the RGB glow and restores the normal dark window shadow.
-- `on` restores the medium preset.
-- `CTRL+SHIFT+G` toggles the effect.
-- The selected preset is saved under `~/.local/state/cyberpunk/` and restored
-  when Hyprland starts.
+| Command | Effect |
+|---|---|
+| status | Show the saved glow preset |
+| low | Apply a subtle RGB halo |
+| medium | Apply the balanced default preset |
+| high | Apply a stronger RGB halo |
+| off | Disable RGB glow and restore the normal dark shadow |
+| on | Enable the medium preset |
+| toggle | Toggle between off and the last enabled intensity |
 
-The animated gradient uses Hyprland's angle-loop animations. As with the
-existing animated border angle, looped angle animations continuously request
-frames and can increase GPU/CPU use and battery consumption. Use
-`cyberpunk-glow off` on low-power hardware when the extra rendering cost is
-not worthwhile. The native Hyprland glow is an inner-window effect; the
-matching gradient shadow provides the visible halo outside the window.
+The selected preset is saved under ~/.local/state/cyberpunk/ and restored when Hyprland starts or its configuration reloads. The glow uses Hyprland's native gradient shadow/glow and angle-loop animations. Continuous animation can increase GPU/CPU use and battery consumption; use **cyberpunk-glow off** when the effect is not worth the extra rendering cost.
 
-## Cyber Project Collection (Don't get idea about `CS`)
+### wayblur
 
-CyberPunk is part of a collection of independent Cyber projects.
+Set opacity for the whole Waybar surface and enable its Hyprland layer-blur integration.
 
-### 1. CyberPunk
+~~~bash
+wayblur 70
+wayblur 70%
+~~~
 
-**Repository:** https://github.com/spoilpetal/CyberPunk
+The accepted range is 0–100%.
 
-The Arch Linux desktop configuration and installation project. It provides an automated way to deploy the CyberPunk Hyprland desktop environment.
+### uniblur
 
-### 2. CyberClip Lite
+Set a common opacity for Hyprland windows and Waybar in one command.
 
-**Repository:** https://github.com/spoilpetal/CyberClip_lite
+~~~bash
+uniblur 70
+uniblur 70%
+~~~
 
-A lightweight project in the CyberClip clipboard utility collection.
+This command sets active and inactive window opacity to the same requested value, then applies that value to Waybar.
 
-### 3. CyberClip
+### Removed command: backblur
 
-**Repository:** https://github.com/spoilpetal/CyberClip
+The old standalone **backblur** command is no longer part of the installed command set. Its role was replaced by the four dedicated Hyprland keyboard shortcuts and the internal **cyberpunk-effects** helper. Do not use old backblur instructions from earlier releases.
 
-A clipboard utility project in the Cyber software collection.
-
-### 4. CyberShot
-
-**Repository:** https://github.com/zaynkhan100110/CyberShot
-
-A screenshot utility for Linux desktop environments.
-
-### 5. CyberSettings
-
-**Repository:** https://github.com/zaynkhan100110/CyberSettings
-
-A Linux system settings utility project.
-
-### 6. CyberNotes
-
-**Repository:** https://github.com/spoilpetal/CyberNotes
-
-A note-taking project in the Cyber software collection.
+cyberpunk-effects is an internal helper used by the shortcuts; it is not intended as a general-purpose interactive command.
 
 ---
 
-## Project Structure
+## Backups and recovery
 
-The repository is organized into separate directories for installation scripts, configuration payloads, packages, dependencies, tests, and documentation.
+### Backup location
 
-```text
+Before replacing managed files, the installer creates a timestamped backup under:
+
+~~~text
+~/.local/state/cyberpunk-desktop-installer/backups/
+~~~
+
+The backup records managed destinations, original files, SHA-256 checksums, deployment progress and restoration progress. The installer also records its current phase so an interrupted installation can be identified.
+
+The .bashrc integration is added through a clearly delimited managed block. Existing content outside that block is preserved, and the original .bashrc is backed up before it is changed.
+
+### Inspect a recovery plan
+
+From the repository directory:
+
+~~~bash
+./scripts/restore.sh --plan
+~~~
+
+To inspect a particular backup:
+
+~~~bash
+./scripts/restore.sh --plan /path/to/backup
+~~~
+
+Plan mode is read-only. It reports the selected backup and the managed files considered for restoration.
+
+### Restore managed files
+
+After reviewing the plan:
+
+~~~bash
+./scripts/restore.sh --apply
+~~~
+
+Or select a specific backup:
+
+~~~bash
+./scripts/restore.sh --apply /path/to/backup
+~~~
+
+Restoration requires the exact confirmation **YES** and working sudo authorization for system files.
+
+The recovery utility validates backup state, checksums, deployment records and every managed destination before changing files. If a destination has been edited or no longer matches the recorded installed/original state, recovery refuses the operation rather than overwriting the conflict. There is no force or conflict-bypass option.
+
+### Clear an interrupted pre-deployment marker
+
+If an installation stopped during its preparing or packages phase, file deployment had not begun. After confirming that no installer process is still running, the marker and generated staging files can be cleared with:
+
+~~~bash
+./scripts/restore.sh --clear-marker
+~~~
+
+This operation requires confirmation and retains the journal and original backups. It cannot clear a deploying marker.
+
+### Recovery limitations
+
+File recovery does not uninstall packages, downgrade packages, reverse pacman -Syu, restore service state, undo arbitrary system changes or restore unrelated personal files. Keep the backups until the desktop has been inspected and is working as expected.
+
+For the full recovery procedure and conflict policy, see [docs/RESTORE.md](docs/RESTORE.md).
+
+---
+
+## Validation and testing
+
+Run the repository verification script before installation:
+
+~~~bash
+./scripts/verify.sh
+~~~
+
+The repository includes focused tests for areas such as:
+
+- Recovery-state validation and conflict handling.
+- Managed .bashrc integration.
+- SDDM choice handling, service activation and display-manager alias switching.
+- Blur/opacity controls and Waybar integration.
+- RGB glow behavior.
+- Neofetch artwork replacement.
+
+These checks are useful for detecting source, packaging and integration regressions. They do not replace a real installation and boot test on the target hardware.
+
+### SDDM status
+
+The latest SDDM integration fix has been merged. The developer has confirmed that SDDM now loads immediately at boot on the tested system, without manually running **systemctl enable --now sddm.service** after installation.
+
+This confirms the reported boot issue is resolved in that environment. It does not guarantee that every display manager, graphics driver, GPU, monitor or hardware combination will behave identically.
+
+### Compatibility still varies
+
+The project is not comprehensively tested across every:
+
+- Arch Linux installation and mirror state.
+- GPU, graphics driver and display configuration.
+- Laptop battery, suspend/resume and power-management setup.
+- Multi-monitor arrangement.
+- Audio, network and peripheral combination.
+- SDDM theme/rendering environment.
+
+Please report reproducible issues with relevant command output, system details and steps to reproduce.
+
+---
+
+## Package sources and rebuild notes
+
+The installer separates package requirements into three manifests:
+
+| File | Purpose |
+|---|---|
+| packages/required.txt | Complete set of packages required by the installation |
+| packages/official.txt | Packages installed from configured official Pacman repositories |
+| packages/bundled.txt | Packages supplied as local archives in dist/dependencies/ |
+
+The current bundled set contains:
+
+- Wallust
+- Neofetch
+- ttf-rajdhani
+- ttf-oxanium
+
+The bundled package archives are checked against dist/dependencies/SHA256SUMS before installation. The installer validates that the official and bundled manifests cover the required package set without duplicates or overlap.
+
+### Rebuilding bundled packages
+
+The optional builder is:
+
+~~~bash
+./scripts/build-dependencies.sh
+~~~
+
+It rebuilds Neofetch, Wallust, Rajdhani and Oxanium after checking pinned recipe fingerprints. It requires Arch Linux, makepkg, curl and the other listed build tools. Package recipes execute build code as the normal user; inspect them before use.
+
+**Rajdhani rebuild inputs are not included in the repository checkout.** The builder requires the reviewed PKGBUILD and OFL.txt files described in [docs/BUILD-DEPENDENCIES.md](docs/BUILD-DEPENDENCIES.md), and it stops before building if they are missing. The prebuilt Rajdhani archive is already included in the installer bundle and checksum-verified, so these optional rebuild inputs are not needed for a normal installation.
+
+A matching recipe fingerprint verifies byte-for-byte correspondence with the pinned input; it does not independently prove the identity of the publisher.
+
+---
+
+## Project layout
+
+~~~text
 CyberPunk/
 ├── scripts/
 │   ├── install.sh
-│   └── verify.sh
-├── payload/
-│   ├── home/
-│   └── usr/
+│   ├── restore.sh
+│   ├── verify.sh
+│   ├── build-dependencies.sh
+│   ├── recovery-state.sh
+│   ├── bashrc-integration.sh
+│   └── sddm-integration.sh
 ├── packages/
-│   └── official.txt
+│   ├── required.txt
+│   ├── official.txt
+│   └── bundled.txt
 ├── dist/
 │   └── dependencies/
+│       └── SHA256SUMS
+├── payload/
+│   ├── home/
+│   │   ├── .config/
+│   │   └── .local/
+│   └── usr/
+│       ├── lib/
+│       └── share/
 ├── tests/
-├── docs/
-│   ├── RESTORE.md
-│   ├── SECURITY-REVIEW.md
-│   └── BUILD-DEPENDENCIES.md
-└── README.md
-```
+└── docs/
+    ├── BUILD-DEPENDENCIES.md
+    ├── EFFECTS.md
+    ├── RESTORE.md
+    ├── REVIEW-REPORT.md
+    └── SECURITY-REVIEW.md
+~~~
 
-The exact repository contents may evolve as the project develops.
-
----
-
-## Recovery and Documentation
-
-Additional technical documentation is available in the repository:
-
-| Document | Description |
-|---|---|
-| `docs/RESTORE.md` | Recovery and restoration instructions |
-| `docs/SECURITY-REVIEW.md` | Security review notes |
-| `docs/BUILD-DEPENDENCIES.md` | Dependency build information |
-
-Refer to these documents before performing manual recovery or modifying managed installation files.
+The payload contains the user and system files deployed by the installer. The scripts handle planning, package installation, deployment, SDDM integration, verification and recovery. The tests and documentation cover the corresponding workflows.
 
 ---
 
-## Package Provenance
+## Related Cyber projects
 
-The installer uses the package definitions maintained in `packages/official.txt` and the bundled dependencies under `dist/dependencies/`.
+CyberPunk is part of a collection of independent Cyber projects:
 
-Review the package list and bundled dependency files before installation.
-
-Some bundled package build inputs may not be included in the repository. For example, the Rajdhani package recipe and its original license inputs are not currently provided as a complete reproducible build source.
+| Project | Repository | Description |
+|---|---|---|
+| CyberPunk | [spoilpetal/CyberPunk](https://github.com/spoilpetal/CyberPunk) | Arch Linux desktop configuration and installer |
+| CyberClip Lite | [spoilpetal/CyberClip_lite](https://github.com/spoilpetal/CyberClip_lite) | Lightweight clipboard utility |
+| CyberClip | [spoilpetal/CyberClip](https://github.com/spoilpetal/CyberClip) | Clipboard utility |
+| CyberShot | [zaynkhan100110/CyberShot](https://github.com/zaynkhan100110/CyberShot) | Linux screenshot utility |
+| CyberSettings | [zaynkhan100110/CyberSettings](https://github.com/zaynkhan100110/CyberSettings) | Linux system settings utility |
+| CyberNotes | [spoilpetal/CyberNotes](https://github.com/spoilpetal/CyberNotes) | Note-taking project |
 
 ---
 
-## Disclaimer
+## Limitations and disclaimer
 
-CyberPunk is currently a beta project.
+CyberPunk is a beta project intended for Arch Linux x86_64. It has been tested on the developer's system, including confirmation that the current SDDM integration starts the login manager at boot. Compatibility with other installations, hardware and Arch-based distributions is not guaranteed.
 
-It has been tested successfully on the developer's own Arch Linux system. However, compatibility with other installations, hardware, and Arch-based distributions is not guaranteed.
+The installer performs a full Pacman system upgrade, installs packages, changes managed user and system configuration files, and may change the active display manager if SDDM is accepted. Read the installation plan, understand the destinations, review Pacman transactions and retain the generated backups.
 
-The installer modifies system and user configuration files. Read the installation plan, understand the destinations, and retain backups before applying changes.
+Use the installer on a fresh Arch Linux installation. Do not treat its managed-file backups as a substitute for a full system backup.
 
-**Use it only on a fresh Arch Linux installation.**
-
-!!! This isn't the full recipe !!!
 ---
 
 ## License
 
-See the repository's license file for licensing information.
+See the repository's LICENSE file for licensing information.
