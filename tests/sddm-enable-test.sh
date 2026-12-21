@@ -103,3 +103,23 @@ printf '\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Default SDD
 printf 'n\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Declining SDDM should be accepted'
 [[ "$CYBER_SDDM_BOOT_ENABLE" == 0 ]] || fail 'Answering n should leave SDDM disabled'
 pass 'SDDM prompt enables by default and still supports an explicit opt-out'
+
+reset_state
+printf 'y\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Explicit yes choice should be accepted'
+cyber_sddm_apply_boot_choice >/dev/null || fail 'Explicit yes choice was not applied'
+[[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'Applying yes did not enable SDDM'
+[[ "$(cat "$MOCK_STATE/active")" == active ]] || fail 'Applying yes did not start SDDM'
+pass 'Explicit y choice flows through to systemctl enable --now'
+
+reset_state
+printf 'n\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Explicit no choice should be accepted'
+cyber_sddm_apply_boot_choice >/dev/null || fail 'Explicit no choice was not accepted'
+[[ ! -e "$MOCK_STATE/enabled" && ! -e "$MOCK_STATE/active" ]] || fail 'Declining SDDM changed service state'
+pass 'Explicit n choice leaves SDDM service state unchanged'
+
+reset_state
+unset CYBER_SDDM_BOOT_ENABLE
+if cyber_sddm_apply_boot_choice >/dev/null 2>&1; then
+    fail 'Missing SDDM choice was silently treated as a valid choice'
+fi
+pass 'Missing SDDM choice fails closed'
