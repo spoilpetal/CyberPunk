@@ -40,7 +40,7 @@ case "$1" in
             rm -f "$MOCK_STATE/old-disabled" "$MOCK_STATE/alias-removed"
             exit 0
         fi
-        [[ "$2" == --now && "$3" == sddm.service ]] || exit 2
+        [[ "$2" == --force && "$3" == --now && "$4" == sddm.service ]] || exit 2
         [[ "${FAIL_ENABLE:-0}" != 1 ]] || exit 1
         printf 'enabled\n' > "$MOCK_STATE/enabled"
         printf 'active\n' > "$MOCK_STATE/active"
