@@ -496,7 +496,7 @@ if [[ "$MODE" == plan ]]; then
 else
     printf 'Backup destination: %s\n' "$BACKUP_ROOT"
 fi
-printf 'SDDM: --apply will ask whether to enable SDDM at boot and start it immediately; the default is No.\n'
+printf 'SDDM: --apply will enable SDDM at boot and start it immediately by default; answer n to decline.\n'
 printf 'Bash integration: a managed Cyberpunk prompt block will be added to .bashrc; all other lines are preserved.\n'
 printf 'Existing destination files will be backed up before replacement.\n'
 printf 'No disk formatting, partition changes, or personal-file deletion will occur.\n'
