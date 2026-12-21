@@ -124,7 +124,7 @@ cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display manager should be
 pass 'Existing GDM is stopped/disabled before SDDM is enabled and started'
 
 reset_state
-MOCK_OTHER_DM=1
+export MOCK_OTHER_DM=1
 ln -s /usr/lib/systemd/system/gdm.service "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"
 if FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
     fail 'Failed SDDM activation should report failure when replacing GDM'
