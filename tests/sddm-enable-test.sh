@@ -65,7 +65,7 @@ MOCK
 
 cat > "$tmp/bin/readlink" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "${MOCK_OTHER_DM:-0}" == 1 && ! -f "$MOCK_STATE/old-disabled" ]]; then
+if [[ "${MOCK_OTHER_DM:-0}" == 1 && ! -f "$MOCK_STATE/alias-removed" ]]; then
     printf '%s\n' /usr/lib/systemd/system/gdm.service
 elif [[ -f "$MOCK_STATE/alias" ]]; then
     printf '%s\n' /usr/lib/systemd/system/sddm.service
