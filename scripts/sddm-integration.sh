@@ -71,6 +71,38 @@ cyber_sddm_enable_at_boot() {
         fi
     fi
 
+    if [[ -n "$previous_dm_unit" ]]; then
+        # Some display-manager packages leave the alias behind after disable.
+        # Remove it only if it still resolves to the manager we just disabled.
+        local alias_target
+        alias_target="$(readlink -f "$display_manager_alias" 2>/dev/null || true)"
+        if [[ "$alias_target" == "$current_dm" ]]; then
+            if ! sudo rm -f -- "$display_manager_alias"; then
+                printf 'Could not remove the stale display-manager alias (%s).\\n' "$display_manager_alias" >&2
+                sudo systemctl enable --now "$previous_dm_unit" || true
+                if [[ "$previous_target" != graphical.target ]]; then
+                    sudo systemctl set-default "$previous_target" || true
+                fi
+                return 1
+            fi
+            sudo systemctl daemon-reload || {
+                printf 'systemd could not reload after removing the old display-manager alias.\\n' >&2
+                sudo systemctl enable --now "$previous_dm_unit" || true
+                if [[ "$previous_target" != graphical.target ]]; then
+                    sudo systemctl set-default "$previous_target" || true
+                fi
+                return 1
+            }
+        elif [[ -n "$alias_target" ]]; then
+            printf 'The display-manager alias changed unexpectedly to %s; refusing to replace it.\\n' "$alias_target" >&2
+            sudo systemctl enable --now "$previous_dm_unit" || true
+            if [[ "$previous_target" != graphical.target ]]; then
+                sudo systemctl set-default "$previous_target" || true
+            fi
+            return 1
+        fi
+    fi
+
     # Enable boot startup and start the greeter in one explicit systemd action.
     if ! sudo systemctl enable --now sddm.service; then
         printf 'systemctl could not enable and start sddm.service. Recent diagnostics follow.\n' >&2
