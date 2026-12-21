@@ -107,6 +107,15 @@ MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display m
 [[ "$(cat "$MOCK_STATE/active")" == active ]] || fail 'SDDM was not started after switching display managers'
 pass 'Existing GDM is stopped/disabled before SDDM is enabled and started'
 
+reset_state
+if MOCK_OTHER_DM=1 FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
+    fail 'Failed SDDM activation should report failure when replacing GDM'
+fi
+[[ -f "$MOCK_STATE/old-restored" ]] || fail 'Previous display manager was not restored after SDDM activation failed'
+[[ "$(cat "$MOCK_STATE/default")" == multi-user.target ]] || fail 'Default target was not restored after failed display-manager switch'
+pass 'Previous display manager and default target are restored if SDDM activation fails'
+
+
 printf '\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Default SDDM prompt should be accepted'
 [[ "$CYBER_SDDM_BOOT_ENABLE" == 1 ]] || fail 'Pressing Enter should enable SDDM by default'
 printf 'n\n' | cyber_sddm_prompt_boot_enable >/dev/null 2>&1 || fail 'Declining SDDM should be accepted'
