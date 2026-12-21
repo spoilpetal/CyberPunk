@@ -8,6 +8,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/state"
 export MOCK_STATE="$tmp/state"
+export CYBER_SDDM_DISPLAY_MANAGER_ALIAS="$tmp/display-manager.service"
 export PATH="$tmp/bin:$PATH"
 
 cat > "$tmp/bin/sudo" <<'MOCK'
@@ -16,7 +17,7 @@ if [[ "${1:-}" == -v ]]; then
     : > "$MOCK_STATE/sudo-refreshed"
     exit 0
 fi
-if [[ "${1:-}" == rm && "${2:-}" == -f && "${4:-}" == /etc/systemd/system/display-manager.service ]]; then
+if [[ "${1:-}" == rm && "${2:-}" == -f && "${4:-}" == "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS" ]]; then
     : > "$MOCK_STATE/alias-removed"
     exit 0
 fi
@@ -29,6 +30,14 @@ set -eu
 case "$1" in
     daemon-reload) : > "$MOCK_STATE/daemon-reloaded" ;;
     get-default) cat "$MOCK_STATE/default" ;;
+    show)
+        [[ "${MOCK_OTHER_DM:-0}" == 1 ]] || exit 1
+        case "$2" in
+            --property=Id) printf 'gdm.service\n' ;;
+            --property=FragmentPath) printf '/usr/lib/systemd/system/gdm.service\n' ;;
+            *) exit 2 ;;
+        esac
+        ;;
     set-default) printf '%s\n' "$2" > "$MOCK_STATE/default" ;;
     disable)
         [[ "$2" == --now && "$3" == gdm.service ]] || exit 2
@@ -76,7 +85,7 @@ chmod +x "$tmp/bin/sudo" "$tmp/bin/systemctl" "$tmp/bin/readlink" "$tmp/bin/jour
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass() { printf 'PASS: %s\n' "$1"; }
 reset_state() {
-    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded" "$MOCK_STATE/old-disabled" "$MOCK_STATE/old-restored" "$MOCK_STATE/alias-removed"
+    rm -f "$MOCK_STATE/enabled" "$MOCK_STATE/active" "$MOCK_STATE/alias" "$MOCK_STATE/sudo-refreshed" "$MOCK_STATE/daemon-reloaded" "$MOCK_STATE/old-disabled" "$MOCK_STATE/old-restored" "$MOCK_STATE/alias-removed" "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"
     printf '%s\n' multi-user.target > "$MOCK_STATE/default"
     unset FAIL_ENABLE MOCK_NO_ALIAS MOCK_OTHER_DM
 }
@@ -105,7 +114,9 @@ fi
 pass 'Missing display-manager alias fails verification and restores the previous target'
 
 reset_state
-MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display manager should be switched to SDDM'
+export MOCK_OTHER_DM=1
+ln -s /usr/lib/systemd/system/gdm.service "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"
+cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display manager should be switched to SDDM'
 [[ -f "$MOCK_STATE/old-disabled" ]] || fail 'Previous display manager was not stopped and disabled'
 [[ -f "$MOCK_STATE/alias-removed" ]] || fail 'Stale display-manager alias was not explicitly removed'
 [[ "$(cat "$MOCK_STATE/enabled")" == enabled ]] || fail 'SDDM was not enabled after switching display managers'
@@ -113,7 +124,9 @@ MOCK_OTHER_DM=1 cyber_sddm_enable_at_boot >/dev/null || fail 'Existing display m
 pass 'Existing GDM is stopped/disabled before SDDM is enabled and started'
 
 reset_state
-if MOCK_OTHER_DM=1 FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
+export MOCK_OTHER_DM=1
+ln -s /usr/lib/systemd/system/gdm.service "$CYBER_SDDM_DISPLAY_MANAGER_ALIAS"
+if FAIL_ENABLE=1 cyber_sddm_enable_at_boot >/dev/null 2>&1; then
     fail 'Failed SDDM activation should report failure when replacing GDM'
 fi
 [[ -f "$MOCK_STATE/old-restored" ]] || fail 'Previous display manager was not restored after SDDM activation failed'
