@@ -15,13 +15,23 @@ cyber_sddm_prompt_boot_enable() {
 }
 
 cyber_sddm_enable_at_boot() {
-    local current_dm previous_target final_target enabled_state active_state final_dm
+    local current_dm previous_dm_unit='' previous_target final_target enabled_state active_state final_dm
     local sddm_unit="/usr/lib/systemd/system/sddm.service"
 
     current_dm="$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)"
     if [[ -n "$current_dm" && "$current_dm" != "$sddm_unit" ]]; then
-        printf 'Another display manager is selected (%s). Refusing to enable SDDM over it.\n' "$current_dm" >&2
-        return 1
+        # Only switch a conventional systemd service unit. Refuse unexpected
+        # targets rather than disabling an arbitrary unit or file.
+        case "$current_dm" in
+            /usr/lib/systemd/system/*.service|/lib/systemd/system/*.service)
+                previous_dm_unit="${current_dm##*/}"
+                ;;
+            *)
+                printf 'The selected display manager target is unexpected (%s); refusing an unsafe switch.\n' "$current_dm" >&2
+                return 1
+                ;;
+        esac
+        printf 'Switching display manager from %s to SDDM.\n' "$previous_dm_unit"
     fi
 
     previous_target="$(systemctl get-default 2>/dev/null || true)"
@@ -31,7 +41,6 @@ cyber_sddm_enable_at_boot() {
     }
 
     # Package installation can outlast sudo's credential timestamp.
-    # Refresh authorization and systemd's unit cache immediately before setup.
     sudo -v || {
         printf 'Could not refresh sudo authorization for SDDM setup.\n' >&2
         return 1
@@ -43,9 +52,22 @@ cyber_sddm_enable_at_boot() {
 
     if [[ "$previous_target" != graphical.target ]]; then
         sudo systemctl set-default graphical.target || {
-            printf 'Could not set graphical.target. SDDM was not enabled.\n' >&2
+            printf 'Could not set graphical.target. No display manager was switched.\n' >&2
             return 1
         }
+    fi
+
+    # The display-manager.service alias belongs to the currently enabled DM.
+    # Disable and stop that unit first so systemd can assign the alias to SDDM.
+    if [[ -n "$previous_dm_unit" ]]; then
+        if ! sudo systemctl disable --now "$previous_dm_unit"; then
+            printf 'Could not stop and disable %s; attempting to restore its previous state.\n' "$previous_dm_unit" >&2
+            sudo systemctl enable --now "$previous_dm_unit" || true
+            if [[ "$previous_target" != graphical.target ]]; then
+                sudo systemctl set-default "$previous_target" || true
+            fi
+            return 1
+        fi
     fi
 
     # Enable boot startup and start the greeter in one explicit systemd action.
@@ -53,9 +75,12 @@ cyber_sddm_enable_at_boot() {
         printf 'systemctl could not enable and start sddm.service. Recent diagnostics follow.\n' >&2
         sudo systemctl --no-pager --full status sddm.service >&2 || true
         sudo journalctl -b -u sddm.service --no-pager -n 30 >&2 || true
+        if [[ -n "$previous_dm_unit" ]]; then
+            printf 'Restoring previous display manager: %s\n' "$previous_dm_unit" >&2
+            sudo systemctl enable --now "$previous_dm_unit" || printf 'WARNING: could not restore %s.\n' "$previous_dm_unit" >&2
+        fi
         if [[ "$previous_target" != graphical.target ]]; then
-            sudo systemctl set-default "$previous_target" ||
-                printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
+            sudo systemctl set-default "$previous_target" || printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
         fi
         return 1
     fi
@@ -76,14 +101,17 @@ cyber_sddm_enable_at_boot() {
         printf '  display-manager.service: %s (expected %s)\n' "${final_dm:-missing}" "$sddm_unit" >&2
         sudo systemctl --no-pager --full status sddm.service >&2 || true
         sudo journalctl -b -u sddm.service --no-pager -n 30 >&2 || true
+        if [[ -n "$previous_dm_unit" ]]; then
+            sudo systemctl disable --now sddm.service || true
+            sudo systemctl enable --now "$previous_dm_unit" || printf 'WARNING: could not restore %s.\n' "$previous_dm_unit" >&2
+        fi
         if [[ "$previous_target" != graphical.target ]]; then
-            sudo systemctl set-default "$previous_target" ||
-                printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
+            sudo systemctl set-default "$previous_target" || printf 'WARNING: could not restore previous default target %s.\n' "$previous_target" >&2
         fi
         return 1
     fi
 
-    printf 'Verified: graphical.target is default; SDDM is enabled and active.\n'
+    printf 'Verified: graphical.target is default; SDDM is enabled, active, and selected.\n'
 }
 
 # Apply the choice captured before package installation. Keeping this decision
